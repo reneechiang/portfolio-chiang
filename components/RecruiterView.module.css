@@ -1,0 +1,49 @@
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.name {
+  font-size: 2.5rem;
+}
+
+.rule {
+  height: 2px;
+  margin: 0.5rem 0 1rem;
+  border: 0;
+  background: var(--line-red);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.5rem;
+  list-style: none;
+}
+
+.section {
+  margin-top: 2.5rem;
+}
+
+.section h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.section h3 {
+  font-size: 1.125rem;
+}
+
+/* Title on the left, date on the right, details underneath */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.entry > :last-child {
+  flex-basis: 100%;
+}

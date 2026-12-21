@@ -1,9 +1,5 @@
-import { profile } from "@/content/content";
+import RecruiterView from "@/components/RecruiterView";
 
 export default function Home() {
-  return (
-    <main>
-      <h1>{profile.name}</h1>
-    </main>
-  );
+  return <RecruiterView />;
 }
