@@ -136,6 +136,14 @@ export const ui = {
     recruiter: "Recruiter",
   },
   themeToggle: "Night mode",
+  sound: {
+    button: "Sound settings",
+    master: "Master",
+    ambience: "Ambience",
+    effects: "Effects",
+    mute: "Mute",
+    unmute: "Unmute",
+  },
   ride: {
     title: "The Wingyan Line",
     message:

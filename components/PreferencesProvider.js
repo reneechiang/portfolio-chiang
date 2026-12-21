@@ -11,6 +11,21 @@ export const PreferencesContext = createContext(null);
 
 const DARK_QUERY = "(prefers-color-scheme: dark)";
 
+const DEFAULT_SOUND = { master: 80, ambience: 60, effects: 80, muted: false };
+
+// Sound settings are saved as one JSON string. Bad or missing values fall back
+// to the defaults.
+function parseSound(saved) {
+  const sound = { ...DEFAULT_SOUND };
+  try {
+    const parsed = JSON.parse(saved);
+    for (const key in sound) {
+      if (typeof parsed[key] === typeof sound[key]) sound[key] = parsed[key];
+    }
+  } catch {}
+  return sound;
+}
+
 function subscribeToSystemTheme(listener) {
   const query = window.matchMedia(DARK_QUERY);
   query.addEventListener("change", listener);
@@ -24,6 +39,7 @@ function getSystemTheme() {
 export default function PreferencesProvider({ children }) {
   const [savedTheme, setTheme] = useStoredValue("theme");
   const [savedRecruiter, setSavedRecruiter] = useStoredValue("recruiter");
+  const [savedSound, setSavedSound] = useStoredValue("sound");
   // null on the server, where the visitor's system setting is unknown
   const systemTheme = useSyncExternalStore(
     subscribeToSystemTheme,
@@ -49,6 +65,8 @@ export default function PreferencesProvider({ children }) {
     setTheme,
     recruiter,
     setRecruiter: (on) => setSavedRecruiter(on ? "on" : "off"),
+    sound: parseSound(savedSound),
+    setSound: (sound) => setSavedSound(JSON.stringify(sound)),
   };
 
   return (
