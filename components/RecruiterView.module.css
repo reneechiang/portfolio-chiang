@@ -55,7 +55,7 @@
   gap: 0 1rem;
 }
 
-.entry > :last-child {
+.entry > :nth-child(n + 3) {
   flex-basis: 100%;
 }
 

@@ -48,6 +48,7 @@ export default function RecruiterView() {
             <h3>{item.school}</h3>
             <p>{item.date}</p>
             <p>{item.degree}</p>
+            <p>{item.honors}</p>
           </div>
         ))}
       </Section>

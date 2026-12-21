@@ -36,6 +36,8 @@ export const education = [
     school: "University of Washington Bothell",
     degree: "B.S. Computer Science and Software Engineering",
     date: "Expected December 2027",
+    honors:
+      "4.0/4.0 GPA, 3x Quarterly Dean’s List, 2025-2026 Annual Dean’s List",
   },
 ];
 
