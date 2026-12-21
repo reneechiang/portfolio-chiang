@@ -4,16 +4,20 @@ import TopBar from "@/components/ui/TopBar";
 import { profile } from "@/content/content";
 import "./globals.css";
 
+// Both fonts also cover Japanese or Korean, split into hundreds of small files.
+// With preload off, the browser downloads only the few files this page needs.
 const kleeOne = Klee_One({
   weight: ["400", "600"],
   subsets: ["latin"],
   variable: "--font-klee-one",
+  preload: false,
 });
 
 const gowunBatang = Gowun_Batang({
   weight: ["400", "700"],
   subsets: ["latin"],
   variable: "--font-gowun-batang",
+  preload: false,
 });
 
 export const metadata = {
