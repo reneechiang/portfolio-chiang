@@ -58,7 +58,7 @@ export const projects = [
       "A Roblox safety tool that helps parents look out for their kids online.",
     award: "Human Experience track winner",
     role: "Team project",
-    stack: ["TypeScript", "Next.js", "Supabase", "Auth0"],
+    stack: ["TypeScript", "Next.js", "Tailwind CSS", "Supabase", "Auth0"],
     links: [
       { label: "GitHub", href: "https://github.com/jacobArquiza/RoRadar" },
       { label: "Demo", href: "https://roradar.vercel.app" },
@@ -77,6 +77,7 @@ export const projects = [
       "Three.js",
       "Python",
       "FastAPI",
+      "SQLite",
       "Grok",
       "Perceptron",
       "Cursor",
