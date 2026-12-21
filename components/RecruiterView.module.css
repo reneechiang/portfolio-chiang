@@ -47,3 +47,37 @@
 .entry > :last-child {
   flex-basis: 100%;
 }
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pencil);
+  border-radius: 0.5rem;
+}
+
+.pitch {
+  margin: 0.5rem 0;
+}
+
+/* Label and value rows, used for skills and contact */
+.pairs > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.pairs dt {
+  flex: 0 0 13rem;
+  font-weight: 700;
+}
+
+.pairs dd {
+  flex: 1 1 16rem;
+  overflow-wrap: anywhere;
+}
