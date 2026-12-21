@@ -87,3 +87,30 @@
 :global(html[data-view="ride"]) .page {
   visibility: hidden;
 }
+
+@media print {
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .section {
+    margin-top: 1.25rem;
+  }
+
+  .section h2 {
+    break-after: avoid;
+  }
+
+  .card,
+  .entry,
+  .pairs > div {
+    break-inside: avoid;
+  }
+
+  /* Browsers drop backgrounds when printing, so draw the rule as a border */
+  .rule {
+    height: 0;
+    border-top: 2px solid var(--line-red);
+  }
+}

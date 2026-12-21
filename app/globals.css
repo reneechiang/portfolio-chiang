@@ -14,20 +14,23 @@
   --hills: #9db19a;
 }
 
-:root[data-theme="night"] {
-  color-scheme: dark;
-  --paper: #1d2330;
-  --ink: #d9d1c2;
-  --pencil: #6e7585;
-  --line-red: #d9776c;
-  --platform-yellow: #c9a94e;
-  --gate-blue: #3d5470;
-  --sign-navy: #26303f;
-  --sky: #2a3448;
-  --hills: #3e4d45;
-  --window-light: #f2c77a;
-  --neon-red: #e06a5f;
-  --neon-teal: #6fb7b0;
+/* Screen only, so printed pages always use the day colours */
+@media screen {
+  :root[data-theme="night"] {
+    color-scheme: dark;
+    --paper: #1d2330;
+    --ink: #d9d1c2;
+    --pencil: #6e7585;
+    --line-red: #d9776c;
+    --platform-yellow: #c9a94e;
+    --gate-blue: #3d5470;
+    --sign-navy: #26303f;
+    --sky: #2a3448;
+    --hills: #3e4d45;
+    --window-light: #f2c77a;
+    --neon-red: #e06a5f;
+    --neon-teal: #6fb7b0;
+  }
 }
 
 * {
@@ -90,5 +93,17 @@ a {
       fill 600ms,
       stroke 600ms,
       box-shadow 600ms;
+  }
+}
+
+@media print {
+  @page {
+    margin: 1.5cm;
+  }
+
+  body {
+    font-size: 10.5pt;
+    line-height: 1.4;
+    background: none;
   }
 }
