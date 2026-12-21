@@ -78,3 +78,17 @@ a {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Lights dim when the theme changes: ride view only, and never for visitors
+   who ask for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html[data-view="ride"] :is(body, header *) {
+    transition:
+      color 600ms,
+      background-color 600ms,
+      border-color 600ms,
+      fill 600ms,
+      stroke 600ms,
+      box-shadow 600ms;
+  }
+}

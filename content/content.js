@@ -135,6 +135,7 @@ export const ui = {
     ride: "Ride",
     recruiter: "Recruiter",
   },
+  themeToggle: "Night mode",
   ride: {
     title: "The Wingyan Line",
     message:
