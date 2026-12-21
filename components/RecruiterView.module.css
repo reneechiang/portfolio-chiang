@@ -23,6 +23,17 @@
   list-style: none;
 }
 
+.resume {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 999px;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .section {
   margin-top: 2.5rem;
 }
@@ -92,6 +103,10 @@
   .page {
     max-width: none;
     padding: 0;
+  }
+
+  .resume {
+    display: none;
   }
 
   .section {

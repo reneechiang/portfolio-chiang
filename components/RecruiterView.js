@@ -4,6 +4,7 @@ import {
   links,
   profile,
   projects,
+  resume,
   skills,
   ui,
 } from "@/content/content";
@@ -32,6 +33,13 @@ export default function RecruiterView() {
             </li>
           ))}
         </ul>
+        <a
+          href={resume.href}
+          download={resume.fileName}
+          className={styles.resume}
+        >
+          {resume.label}
+        </a>
       </header>
 
       <Section title={ui.sections.education}>

@@ -25,6 +25,12 @@ export const links = [
   },
 ];
 
+export const resume = {
+  label: "Download resume (PDF)",
+  href: "/resume.pdf",
+  fileName: "Renee-Chiang-Resume.pdf",
+};
+
 export const education = [
   {
     school: "University of Washington Bothell",
