@@ -1,5 +1,6 @@
 import { Gowun_Batang, Klee_One } from "next/font/google";
 import PreferencesProvider from "@/components/PreferencesProvider";
+import TopBar from "@/components/ui/TopBar";
 import { profile } from "@/content/content";
 import "./globals.css";
 
@@ -46,7 +47,10 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
       </head>
       <body>
-        <PreferencesProvider>{children}</PreferencesProvider>
+        <PreferencesProvider>
+          <TopBar />
+          {children}
+        </PreferencesProvider>
       </body>
     </html>
   );

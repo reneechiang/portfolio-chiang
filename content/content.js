@@ -130,4 +130,14 @@ export const ui = {
     skills: "Skills",
     contact: "Contact",
   },
+  recruiterToggle: {
+    label: "Recruiter view",
+    ride: "Ride",
+    recruiter: "Recruiter",
+  },
+  ride: {
+    title: "The Wingyan Line",
+    message:
+      "This line is still under construction. Switch to Recruiter at the top of the page to see my work.",
+  },
 };

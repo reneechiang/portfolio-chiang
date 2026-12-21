@@ -81,3 +81,9 @@
   flex: 1 1 16rem;
   overflow-wrap: anywhere;
 }
+
+/* The server always sends this page. Hide it for visitors who saved the ride
+   view, until React swaps it out. */
+:global(html[data-view="ride"]) .page {
+  visibility: hidden;
+}
