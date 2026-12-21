@@ -1,0 +1,137 @@
+.page {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem 4rem;
+}
+
+.name {
+  font-size: 2.5rem;
+}
+
+.rule {
+  height: 2px;
+  margin: 0.5rem 0 1rem;
+  border: 0;
+  background: var(--line-red);
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  margin-top: 0.5rem;
+  list-style: none;
+}
+
+.resume {
+  display: inline-block;
+  margin-top: 1.25rem;
+  padding: 0.625rem 1.5rem;
+  border-radius: 999px;
+  color: var(--paper);
+  background: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.section {
+  margin-top: 2.5rem;
+}
+
+.section h2 {
+  margin-bottom: 0.75rem;
+  font-size: 1.5rem;
+}
+
+.section h3 {
+  font-size: 1.125rem;
+}
+
+/* Title on the left, date on the right, details underneath */
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+}
+
+.entry > :nth-child(n + 3) {
+  flex-basis: 100%;
+}
+
+.projects {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  gap: 1rem;
+}
+
+.card {
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--pencil);
+  border-radius: 0.5rem;
+}
+
+.pitch {
+  margin: 0.5rem 0;
+}
+
+/* Label and value rows, used for skills and contact */
+.pairs > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.pairs dt {
+  flex: 0 0 13rem;
+  font-weight: 700;
+}
+
+.pairs dd {
+  flex: 1 1 16rem;
+  overflow-wrap: anywhere;
+}
+
+/* The server always sends this page. Hide it for visitors who saved the ride
+   view, until React swaps it out. */
+:global(html[data-view="ride"]) .page {
+  visibility: hidden;
+}
+
+@media print {
+  .page {
+    max-width: none;
+    padding: 0;
+  }
+
+  .resume {
+    display: none;
+  }
+
+  .section {
+    margin-top: 0.875rem;
+  }
+
+  .section h2 {
+    margin-bottom: 0.25rem;
+    font-size: 1.25rem;
+    break-after: avoid;
+  }
+
+  .card,
+  .entry,
+  .pairs > div {
+    break-inside: avoid;
+  }
+
+  .pairs > div {
+    margin-bottom: 0.125rem;
+  }
+
+  /* Browsers drop backgrounds when printing, so draw the rule as a border */
+  .rule {
+    height: 0;
+    border-top: 2px solid var(--line-red);
+  }
+}

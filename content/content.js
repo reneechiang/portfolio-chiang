@@ -1,0 +1,161 @@
+// Every word on the site lives here, so all views stay in sync.
+
+export const profile = {
+  name: "Renee Chiang",
+  tagline: "Computer Science and Software Engineering student, UW Bothell",
+  description:
+    "Portfolio of Renee Chiang, Computer Science and Software Engineering student at UW Bothell.",
+};
+
+export const links = [
+  {
+    label: "Email",
+    text: "eenerwc@outlook.com",
+    href: "mailto:eenerwc@outlook.com",
+  },
+  {
+    label: "LinkedIn",
+    text: "linkedin.com/in/reneewchiang",
+    href: "https://www.linkedin.com/in/reneewchiang",
+  },
+  {
+    label: "GitHub",
+    text: "github.com/reneechiang",
+    href: "https://github.com/reneechiang",
+  },
+];
+
+export const resume = {
+  label: "Download resume (PDF)",
+  href: "/resume.pdf",
+  fileName: "Renee-Chiang-Resume.pdf",
+};
+
+export const education = [
+  {
+    school: "University of Washington Bothell",
+    degree: "B.S. Computer Science and Software Engineering",
+    date: "Expected December 2027",
+    honors:
+      "4.0/4.0 GPA, 3x Quarterly Dean’s List, 2025-2026 Annual Dean’s List",
+  },
+];
+
+export const experience = [
+  {
+    company: "Northrop Grumman",
+    role: "Software Engineering Intern",
+    detail: "Space sector, Aurora, CO",
+    date: "Incoming Summer 2027",
+  },
+];
+
+// `award` and `note` are optional.
+export const projects = [
+  {
+    id: "roradar",
+    title: "RoRadar",
+    event: "UWBHacks 2026",
+    pitch:
+      "A Roblox safety tool that helps parents look out for their kids online.",
+    award: "Human Experience track winner",
+    role: "Team project",
+    stack: ["TypeScript", "Next.js", "Tailwind CSS", "Supabase", "Auth0"],
+    links: [
+      { label: "GitHub", href: "https://github.com/jacobArquiza/RoRadar" },
+      { label: "Demo", href: "https://roradar.vercel.app" },
+    ],
+  },
+  {
+    id: "moonshot",
+    title: "Moonshot",
+    event: "DubHacks 2026",
+    pitch: "What if one good landing patch could find other spots like it?",
+    note: "Built for the SpaceX and Perceptron sponsor tracks",
+    role: "Team project",
+    stack: [
+      "React",
+      "TypeScript",
+      "Three.js",
+      "Python",
+      "FastAPI",
+      "SQLite",
+      "Grok",
+      "Perceptron",
+      "Cursor",
+    ],
+    links: [
+      { label: "Devpost", href: "https://devpost.com/software/lunalens" },
+    ],
+  },
+];
+
+export const skills = [
+  {
+    group: "Languages",
+    items: [
+      "Python",
+      "Java",
+      "JavaScript",
+      "TypeScript",
+      "C",
+      "C++",
+      "R",
+      "SQL",
+      "MATLAB",
+      "HTML/CSS",
+    ],
+  },
+  {
+    group: "Frameworks & Libraries",
+    items: ["React", "Next.js", "Node.js", "Tailwind CSS"],
+  },
+  {
+    group: "Developer Tools",
+    items: [
+      "Git",
+      "VS Code",
+      "Linux",
+      "Docker",
+      "Jira",
+      "Figma",
+      "Supabase",
+      "Auth0",
+      "Vercel",
+    ],
+  },
+  {
+    group: "Data & Analytics",
+    items: ["Tableau", "Power BI", "Excel"],
+  },
+];
+
+// Headings, buttons and other interface text.
+export const ui = {
+  sections: {
+    education: "Education",
+    experience: "Experience",
+    projects: "Projects",
+    skills: "Skills",
+    contact: "Contact",
+  },
+  recruiterToggle: {
+    label: "Recruiter view",
+    ride: "Ride",
+    recruiter: "Recruiter",
+  },
+  themeToggle: "Night mode",
+  sound: {
+    button: "Sound settings",
+    master: "Master",
+    ambience: "Ambience",
+    effects: "Effects",
+    mute: "Mute",
+    unmute: "Unmute",
+  },
+  ride: {
+    title: "The Wingyan Line",
+    message:
+      "This line is still under construction. Switch to Recruiter at the top of the page to see my work.",
+  },
+};

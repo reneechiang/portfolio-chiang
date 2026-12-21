@@ -1,0 +1,22 @@
+.pill {
+  position: relative;
+  display: flex;
+  padding: 0.25rem;
+  border: 1px solid var(--pencil);
+  border-radius: 999px;
+  color: var(--sign-cream);
+  background: var(--sign-navy);
+  font-family: var(--font-klee-one), cursive;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.pill > [aria-hidden] {
+  padding: 0.125rem 0.75rem;
+  border-radius: 999px;
+}
+
+.pill > .selected {
+  color: var(--sign-navy);
+  background: var(--sign-cream);
+}
