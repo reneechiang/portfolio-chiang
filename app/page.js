@@ -1,7 +1,9 @@
+import { profile } from "@/content/content";
+
 export default function Home() {
   return (
     <main>
-      <h1>Renee Chiang</h1>
+      <h1>{profile.name}</h1>
     </main>
   );
 }

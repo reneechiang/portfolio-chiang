@@ -1,4 +1,5 @@
 import { Gowun_Batang, Klee_One } from "next/font/google";
+import { profile } from "@/content/content";
 import "./globals.css";
 
 const kleeOne = Klee_One({
@@ -14,7 +15,8 @@ const gowunBatang = Gowun_Batang({
 });
 
 export const metadata = {
-  title: "Renee Chiang",
+  title: profile.name,
+  description: profile.description,
 };
 
 export default function RootLayout({ children }) {
