@@ -166,8 +166,6 @@ export const ui = {
   },
   ride: {
     title: "The Wingyan Line",
-    message:
-      "This line is still under construction. Switch to Recruiter at the top of the page to see my work.",
   },
   train: {
     intro: "Choose a stop to ride there.",
