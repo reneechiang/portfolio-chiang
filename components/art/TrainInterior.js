@@ -141,12 +141,20 @@ function Bench({ seats, from, to, doorEnd }) {
         <rect x={from} y="700" width={to - from} height="60" fill="var(--pencil)" opacity="0.16" />
         <rect x={from} y="760" width={to - from} height="40" fill="var(--ink)" opacity="0.22" />
         <rect x={from} y="800" width={to - from} height="100" fill="var(--pencil)" opacity="0.22" />
-        {seats
-          .filter((x) => prioritySeats.includes(x))
-          .map((x) => (
-            <rect key={x} x={x + 4} y="608" width="98" height="92" rx="12" fill="var(--line-red)" opacity="0.45" />
-          ))}
       </Wash>
+      {/* Priority seats: red backrests, shaped to the same curves as the
+          seat's lines (the bulging top and the curved join with the seat),
+          and drawn right on the lines rather than offset like the wash. */}
+      {ordered
+        .filter((x) => prioritySeats.includes(x))
+        .map((x) => (
+          <path
+            key={x}
+            d={`M${x} 612Q${x + 53} 600 ${x + seatWidth} 612V700Q${x + 53} 706 ${x} 700Z`}
+            fill="var(--line-red)"
+            opacity="0.5"
+          />
+        ))}
       <Ink>
         <path d={backTop} />
         <path d={frontEdge} />
@@ -417,9 +425,10 @@ export default function TrainInterior() {
         <Pole x={360} top={96} bottom={928} sleeveTop={330} sleeveBottom={800} />
         <Pole x={1560} top={96} bottom={928} sleeveTop={330} sleeveBottom={800} />
       </Ink>
-      {/* One more pole, close to the camera */}
+      {/* Two more poles, close to the camera on each side */}
       <Ink className={styles.near}>
         <Pole x={118} width={28} top={0} bottom={1080} sleeveTop={280} sleeveBottom={900} />
+        <Pole x={1802} width={28} top={0} bottom={1080} sleeveTop={280} sleeveBottom={900} />
       </Ink>
 
       {/* Empty for now: the avatar stands here, in front of the doors, with
