@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import TrainInterior from "@/components/art/TrainInterior";
 import PlatformPreview from "./PlatformPreview";
 import styles from "./page.module.css";
 
@@ -95,6 +96,11 @@ export default function ArtPreview() {
 
       <h2>Platform</h2>
       <PlatformPreview />
+
+      <h2>Train interior</h2>
+      <div className={styles.scene}>
+        <TrainInterior />
+      </div>
     </main>
   );
 }
