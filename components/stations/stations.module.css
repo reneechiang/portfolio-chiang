@@ -46,7 +46,7 @@
   font-family: var(--font-klee-one), cursive;
 }
 
-/* Lightbox posters: a card with a lit frame in the station's tile colour */
+/* Lightbox posters: a card framed in the station's tile colour */
 .posters {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
@@ -55,7 +55,7 @@
 
 .poster {
   padding: 1.25rem 1.5rem;
-  border: 6px solid var(--tile-projects);
+  border: 6px solid var(--tile);
   border-radius: 0.375rem;
 }
 
@@ -122,7 +122,7 @@
 /* Service window: the resume behind the glass, the ticket slot below */
 .window {
   padding: 1rem;
-  border: 6px solid var(--tile-resume);
+  border: 6px solid var(--tile);
   border-radius: 0.375rem;
 }
 

@@ -31,12 +31,13 @@ export default function Station({ id, onSelect, onBack }) {
   }, [id]);
 
   return (
-    <main className={styles.page}>
+    // --tile is this station's colour, for the wall and anything inside it.
+    <main
+      className={styles.page}
+      style={{ "--tile": `var(--tile-${station.id})` }}
+    >
       <RouteMap current={id} onSelect={onSelect} size="mini" />
-      <div
-        className={styles.wall}
-        style={{ "--tile": `var(--tile-${station.id})` }}
-      >
+      <div className={styles.wall}>
         <h1 ref={headingRef} tabIndex={-1}>
           {station.name}
         </h1>
