@@ -12,6 +12,13 @@
   --sign-cream: #f4ede0;
   --sky: #cfdce3;
   --hills: #9db19a;
+  /* Each station's mosaic wall. Ink text stays above 4.5:1 on all of them. */
+  --tile-about: #e3a79e;
+  --tile-experience: #a9c2a4;
+  --tile-projects: #a8b8c9;
+  --tile-skills: #ddbe7e;
+  --tile-resume: #c3b6cc;
+  --tile-contact: #8ec3bd;
 }
 
 /* Screen only, so printed pages always use the day colours */
@@ -30,6 +37,12 @@
     --window-light: #f2c77a;
     --neon-red: #e06a5f;
     --neon-teal: #6fb7b0;
+    --tile-about: #7a4540;
+    --tile-experience: #3f5a48;
+    --tile-projects: #3d4c60;
+    --tile-skills: #5e4f2a;
+    --tile-resume: #4e4559;
+    --tile-contact: #2f5a57;
   }
 }
 
