@@ -179,5 +179,8 @@ export const ui = {
     routeMap: "Wingyan Line route map",
     backToTrain: "Back to train",
     exit: "Exit",
+    resumePreview: "Resume preview",
+    openResume: "Open the resume in a new tab",
+    printTicket: "Print ticket",
   },
 };
