@@ -22,7 +22,7 @@ export default function RouteMap({ current = null, onSelect, size = "full" }) {
                 style={{ "--tile": `var(--tile-${station.id})` }}
                 aria-hidden="true"
               />
-              {station.name}
+              <span className={styles.name}>{station.name}</span>
             </button>
           </li>
         ))}
