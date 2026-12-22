@@ -180,6 +180,11 @@ export const art = {
     mindTheGap: "Please mind the gap",
     fireHose: "Fire hose",
   },
+  train: {
+    // The decal across the top of each door leaf
+    mindTheGap: "Please mind the gap",
+    prioritySeat: "Priority seat",
+  },
 };
 
 // Headings, buttons and other interface text.
