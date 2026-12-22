@@ -1,4 +1,5 @@
 import { Gowun_Batang, Klee_One, Nanum_Pen_Script } from "next/font/google";
+import SketchDefs from "@/components/art/SketchDefs";
 import PreferencesProvider from "@/components/PreferencesProvider";
 import TopBar from "@/components/ui/TopBar";
 import { profile } from "@/content/content";
@@ -59,6 +60,7 @@ export default function RootLayout({ children }) {
         <script dangerouslySetInnerHTML={{ __html: preferencesScript }} />
       </head>
       <body>
+        <SketchDefs />
         <PreferencesProvider>
           <TopBar />
           {children}

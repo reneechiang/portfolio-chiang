@@ -1,0 +1,56 @@
+// Shared SVG filters for the sketchbook look. Rendered once in the layout, so
+// any SVG on the page can use them with filter="url(#ink)" or "url(#wash)".
+export default function SketchDefs() {
+  return (
+    <svg
+      width="0"
+      height="0"
+      aria-hidden="true"
+      focusable="false"
+      style={{ position: "absolute" }}
+    >
+      <defs>
+        {/* Ink: slow, smooth noise bends every line by a pixel or
+            two, so strokes look hand-drawn instead of ruler-straight. The fixed
+            seed keeps the wobble the same on every visit. userSpaceOnUse sizes
+            the filter by the whole drawing, not the shape, so a perfectly
+            straight line (zero height) isn't cut away. */}
+        <filter
+          id="ink"
+          filterUnits="userSpaceOnUse"
+          x="-5%"
+          y="-5%"
+          width="110%"
+          height="110%"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.01"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="3"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+
+        {/* Wash: softens the edges of flat fills, like watercolour. */}
+        <filter
+          id="wash"
+          filterUnits="userSpaceOnUse"
+          x="-5%"
+          y="-5%"
+          width="110%"
+          height="110%"
+        >
+          <feGaussianBlur stdDeviation="1.5" />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
