@@ -123,7 +123,8 @@ function Ink({ children, className = "" }) {
 // box. A red band in the line's colour runs along the panel's bottom edge.
 function RouteStrip({ x, width }) {
   const gap = (width - 80) / (stops.length - 1);
-  const lineY = 256;
+  // Level with the platform sign's circle and arrow next door
+  const lineY = 242;
   return (
     <g>
       <Ink>
@@ -147,8 +148,8 @@ function RouteStrip({ x, width }) {
           const boxWidth = name.length * 8 + 14;
           return (
             <g key={name}>
-              <rect x={cx - boxWidth / 2} y="264" width={boxWidth} height="17" rx="2" fill="var(--sign-navy)" />
-              <text x={cx} y="277" textAnchor="middle" className={styles.currentStop}>
+              <rect x={cx - boxWidth / 2} y={lineY + 8} width={boxWidth} height="17" rx="2" fill="var(--sign-navy)" />
+              <text x={cx} y={lineY + 21} textAnchor="middle" className={styles.currentStop}>
                 {name}
               </text>
             </g>
@@ -158,7 +159,7 @@ function RouteStrip({ x, width }) {
           <text
             key={name}
             x={cx}
-            y={i % 2 === 0 ? 278 : 243}
+            y={i % 2 === 0 ? lineY + 22 : lineY - 13}
             textAnchor="middle"
             className={styles.small}
           >
@@ -598,17 +599,18 @@ export default function Platform({ trainIn = false }) {
       {/* Sign and floor lettering, kept out of the ink filter so it reads cleanly */}
       <RouteStrip x={120} width={560} />
       <RouteStrip x={1240} width={560} />
-      {/* Platform number, arrow and destination, centred on their panel */}
+      {/* Platform number, arrow and destination, centred on their panel
+          (above the red band along its bottom edge) */}
       <g ref={signRef} transform={`translate(${signShift} 0)`}>
         <Ink>
-          <TrainIcon x={762} y={216} />
-          <circle cx="860" cy="250" r="34" fill="var(--gate-blue)" />
-          <path d="M916 250H966M952 238L966 250L952 262" />
+          <TrainIcon x={762} y={212} />
+          <circle cx="860" cy="242" r="34" fill="var(--gate-blue)" />
+          <path d="M916 242H966M952 230L966 242L952 254" />
         </Ink>
-        <text x="860" y="262" textAnchor="middle" className={styles.number}>
+        <text x="860" y="254" textAnchor="middle" className={styles.number}>
           {text.platformNumber}
         </text>
-        <text x="986" y="262" className={styles.sign}>
+        <text x="986" y="254" className={styles.sign}>
           {text.towards} {terminus}
         </text>
       </g>
