@@ -1,0 +1,94 @@
+import { notFound } from "next/navigation";
+import styles from "./page.module.css";
+
+// A workbench for the art, only in `npm run dev`. Its labels are tools for
+// building, not site copy, so they live here instead of content.js.
+
+const palette = [
+  "--paper",
+  "--ink",
+  "--pencil",
+  "--line-red",
+  "--platform-yellow",
+  "--gate-blue",
+  "--sign-navy",
+  "--sign-cream",
+  "--sky",
+  "--hills",
+  "--window-light",
+  "--neon-red",
+  "--neon-teal",
+  "--avatar-hoodie",
+  "--avatar-pants",
+  "--avatar-sneakers",
+  "--avatar-hair",
+  "--tile-about",
+  "--tile-experience",
+  "--tile-projects",
+  "--tile-skills",
+  "--tile-resume",
+  "--tile-contact",
+];
+
+// Set only at night, so their chips are empty by day.
+const nightOnly = ["--window-light", "--neon-red", "--neon-teal"];
+
+// The same small drawing, so the plain and sketched versions can be compared:
+// a washed wall, a door frame, a floor line and a platform number circle.
+function Sample({ sketched }) {
+  return (
+    <svg viewBox="0 0 400 240" className={styles.sample}>
+      <g filter={sketched ? "url(#wash)" : undefined} opacity="0.45">
+        <rect x="40" y="40" width="320" height="140" fill="var(--sky)" />
+        <rect x="150" y="60" width="100" height="120" fill="var(--gate-blue)" />
+        <rect x="40" y="180" width="320" height="12" fill="var(--platform-yellow)" />
+      </g>
+      <g
+        filter={sketched ? "url(#ink)" : undefined}
+        fill="none"
+        stroke="var(--ink)"
+        strokeWidth="1.5"
+      >
+        <rect x="40" y="40" width="320" height="140" />
+        <rect x="150" y="60" width="100" height="120" />
+        <line x1="200" y1="60" x2="200" y2="180" />
+        <line x1="20" y1="192" x2="380" y2="192" />
+        <circle cx="90" cy="90" r="22" stroke="var(--line-red)" />
+      </g>
+    </svg>
+  );
+}
+
+export default function ArtPreview() {
+  if (process.env.NODE_ENV === "production") notFound();
+
+  return (
+    <main className={styles.page}>
+      <h1>Art preview</h1>
+      <p>Switch day and night with the clock. Grain shows in Ride view.</p>
+
+      <h2>Palette</h2>
+      <ul className={styles.swatches}>
+        {palette.map((name) => (
+          <li key={name}>
+            <span className={styles.chip} style={{ background: `var(${name})` }} />
+            <code>{name}</code>
+            {nightOnly.includes(name) && <small>(night only)</small>}
+          </li>
+        ))}
+      </ul>
+
+      <h2>Line filter</h2>
+      <div className={styles.compare}>
+        <figure>
+          <Sample sketched={false} />
+          <figcaption>Plain</figcaption>
+        </figure>
+        <figure>
+          <Sample sketched />
+          <figcaption>#ink + #wash</figcaption>
+        </figure>
+      </div>
+    </main>
+  );
+}
