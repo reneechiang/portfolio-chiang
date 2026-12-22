@@ -23,6 +23,10 @@
   outline: none;
 }
 
+.content {
+  margin-top: 2rem;
+}
+
 .back {
   position: fixed;
   left: 1.25rem;
@@ -37,7 +41,11 @@
 }
 
 @media print {
-  .back {
+  .content {
+  margin-top: 2rem;
+}
+
+.back {
     display: none;
   }
 }

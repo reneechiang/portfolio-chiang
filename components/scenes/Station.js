@@ -1,12 +1,19 @@
 import { useEffect, useRef } from "react";
+import Experience from "@/components/stations/Experience";
 import RouteMap from "@/components/ui/RouteMap";
 import { stations, ui } from "@/content/content";
 import styles from "./Station.module.css";
+
+// Which section each station shows
+const sections = {
+  experience: Experience,
+};
 
 // One stop on the line: the mini route map, the station's name on its tile
 // wall, its section, and a way back to the train.
 export default function Station({ id, onSelect, onBack }) {
   const station = stations.find((s) => s.id === id);
+  const Section = sections[id];
   const headingRef = useRef(null);
 
   // Move keyboard and screen reader focus to the new station's name, so
@@ -26,6 +33,11 @@ export default function Station({ id, onSelect, onBack }) {
           {station.name}
         </h1>
       </div>
+      {Section && (
+        <div className={styles.content}>
+          <Section />
+        </div>
+      )}
       <button type="button" className={styles.back} onClick={onBack}>
         {ui.station.backToTrain}
       </button>
