@@ -57,3 +57,20 @@
   margin-left: calc(50% - 50vw);
   aspect-ratio: 16 / 9;
 }
+
+.avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+}
+
+.avatars figcaption {
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.avatar {
+  display: block;
+  height: 30rem;
+  border: 1px dashed var(--pencil);
+}

@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import Avatar from "@/components/art/Avatar";
 import TrainInterior from "@/components/art/TrainInterior";
 import PlatformPreview from "./PlatformPreview";
 import styles from "./page.module.css";
@@ -91,6 +92,17 @@ export default function ArtPreview() {
         <figure>
           <Sample sketched />
           <figcaption>#ink + #wash</figcaption>
+        </figure>
+      </div>
+
+      <h2>Avatar</h2>
+      <div className={styles.avatars}>
+        <figure>
+          {/* Her own id, so it doesn't clash with the one on the platform */}
+          <svg viewBox="-110 -590 220 600" className={styles.avatar}>
+            <Avatar id="avatar-preview" />
+          </svg>
+          <figcaption>Standing, from behind</figcaption>
         </figure>
       </div>
 

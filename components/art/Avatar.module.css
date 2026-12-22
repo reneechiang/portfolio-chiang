@@ -1,0 +1,19 @@
+/* Swaying parts turn around their own top edge: the crown for the hair, the
+   waist for the hoodie hem, the shoulder for the bag. */
+.sways {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+/* Lighter strands drawn over the dark hair, so its layers show */
+.strands {
+  stroke: var(--pencil);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+/* The bag's strap: one thick dark line */
+.strap {
+  stroke: var(--avatar-bag);
+  stroke-width: 3;
+}
