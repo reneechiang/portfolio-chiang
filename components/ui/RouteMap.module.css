@@ -1,0 +1,126 @@
+.line {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  list-style: none;
+}
+
+/* The red line runs behind the stop dots, from the first stop to the last */
+.line::before {
+  content: "";
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  background: var(--line-red);
+}
+
+.stop {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  color: inherit;
+  background: none;
+  font-family: var(--font-klee-one), cursive;
+  cursor: pointer;
+}
+
+.dot {
+  border: 2px solid var(--line-red);
+  border-radius: 50%;
+  background: var(--paper);
+}
+
+.stop:hover .dot,
+.stop[aria-current] .dot {
+  background: var(--tile);
+}
+
+.stop[aria-current] {
+  font-weight: 600;
+}
+
+/* Full map, on the train */
+.full .line::before {
+  top: 0.75rem;
+  height: 4px;
+}
+
+.full .stop {
+  gap: 0.5rem;
+  min-width: 3rem;
+  font-size: 1.125rem;
+}
+
+.full .dot {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+/* Mini map, top centre of every station */
+.mini {
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+.mini .line::before {
+  top: 0.5rem;
+  height: 2px;
+}
+
+.mini .stop {
+  gap: 0.25rem;
+  min-width: 2.75rem;
+  font-size: 0.875rem;
+}
+
+.mini .dot {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+/* On narrow screens the full map runs down the page instead of across */
+@media (max-width: 767px) {
+  .full .line {
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+
+  .full .line::before {
+    top: 0.75rem;
+    bottom: 0.75rem;
+    left: calc(0.875rem - 2px);
+    right: auto;
+    width: 4px;
+    height: auto;
+  }
+
+  .full .stop {
+    flex-direction: row;
+    gap: 1rem;
+  }
+
+  /* Six names don't fit across a phone, so the mini map shows only dots.
+     Screen readers still read each name, and the station's own name is the
+     heading just below. */
+  .mini .name {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .mini .stop {
+    min-height: 2.75rem;
+  }
+}
+
+@media print {
+  .full,
+  .mini {
+    display: none;
+  }
+}
