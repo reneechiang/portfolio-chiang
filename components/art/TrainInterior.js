@@ -1,4 +1,5 @@
 import { art, stations } from "@/content/content";
+import { Ink, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./TrainInterior.module.css";
 
 // Inside the carriage, a few steps back from one set of doors, where the
@@ -12,17 +13,6 @@ import styles from "./TrainInterior.module.css";
 // #avatar-spot (where the avatar stands).
 
 const text = art.train;
-const round = (n) => Math.round(n * 10) / 10;
-
-// A tiny seeded random number generator, so the floor speckles land in the
-// same places on the server and in the browser.
-function seededRandom(seed) {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-}
-
 const random = seededRandom(7);
 const speckles = Array.from({ length: 180 }, () => {
   const y = 912 + 168 * Math.sqrt(random());
@@ -53,23 +43,6 @@ const prioritySeats = rightSeats.slice(0, 2);
 // Route map stops, evenly spaced along the display.
 const stopGap = 108;
 const stopX = (i) => 690 + i * stopGap;
-
-// Watercolour fills sit slightly off their lines, like a wash that misses.
-function Wash({ children }) {
-  return (
-    <g filter="url(#wash)" transform="translate(4 3)">
-      {children}
-    </g>
-  );
-}
-
-function Ink({ children, className = "" }) {
-  return (
-    <g filter="url(#ink)" className={`${styles.ink} ${className}`}>
-      {children}
-    </g>
-  );
-}
 
 // A strap and a rounded triangle handle, hanging from the rail at (x, 209).
 // The group's top is its pivot, so it can swing from there later.
@@ -161,8 +134,8 @@ function Bench({ seats, from, to, doorEnd }) {
         {ordered.map((x) => (
           <g key={x}>
             {/* Moulded dimples in the backrest and the seat */}
-            <path d={`M${x + 16} 618Q${x + 53} 694 ${x + 90} 618`} className={styles.far} />
-            <path d={`M${x + 14} 714Q${x + 53} 734 ${x + 92} 714`} className={styles.far} />
+            <path d={`M${x + 16} 618Q${x + 53} 694 ${x + 90} 618`} className={far} />
+            <path d={`M${x + 14} 714Q${x + 53} 734 ${x + 92} 714`} className={far} />
             <path d={`M${x} 700Q${x + 53} 706 ${x + seatWidth} 700`} />
           </g>
         ))}
@@ -170,7 +143,7 @@ function Bench({ seats, from, to, doorEnd }) {
         <path d={`M${from} 760H${to}M${from} 800H${to}M${from} 872H${to}`} />
         <path d={`M${from} 876H${to}`} className={styles.highlight} />
         <rect x={grilleX} y="808" width="90" height="56" rx="4" />
-        <path d={grille} className={styles.far} />
+        <path d={grille} className={far} />
       </Ink>
     </g>
   );
@@ -195,12 +168,12 @@ function BenchEnd({ wallX }) {
       </Wash>
       <Ink>
         <path d={`M${wallX} 420L${nearX} 404V604L${wallX} 598Z`} />
-        <path d={`M${wallX + side * 10} 580L${nearX - side * 8} 560`} className={styles.far} />
+        <path d={`M${wallX + side * 10} 580L${nearX - side * 8} 560`} className={far} />
         <path
           d={`M${wallX} 598C${wallX} 598 ${nearX} 600 ${nearX} 640V888L${wallX} 866Z`}
           fill="var(--paper)"
         />
-        <path d={`M${nearX - side * 8} 652V872`} className={styles.far} />
+        <path d={`M${nearX - side * 8} 652V872`} className={far} />
         <Pole x={nearX} top={96} bottom={928} sleeveTop={330} sleeveBottom={800} />
       </Ink>
     </g>
@@ -279,19 +252,19 @@ export default function TrainInterior() {
           <rect key={x} x={x} y="18" width="190" height="26" rx="3" />
         ))}
         {lightPanels.map((x) => (
-          <rect key={x} x={x + 120} y="66" width="160" height="34" rx="3" className={styles.far} />
+          <rect key={x} x={x + 120} y="66" width="160" height="34" rx="3" className={far} />
         ))}
-        <path d={ventSlats} className={styles.far} />
+        <path d={ventSlats} className={far} />
         <path d="M0 122H1920M0 132H1920" />
 
         {/* Advert frames in the curve above the windows */}
         <rect x="240" y="142" width="320" height="50" rx="3" />
         <rect x="1360" y="142" width="320" height="50" rx="3" />
-        <path d="M262 184Q300 156 340 176Q380 152 430 184M470 166A10 10 0 1 0 470.1 166" className={styles.far} />
-        <path d="M1380 158H1520M1380 170H1600M1380 182H1560" className={styles.far} />
+        <path d="M262 184Q300 156 340 176Q380 152 430 184M470 166A10 10 0 1 0 470.1 166" className={far} />
+        <path d="M1380 158H1520M1380 170H1600M1380 182H1560" className={far} />
 
         {/* Brackets holding the handrails up to the ceiling */}
-        <path d="M200 132V201M580 132V201M1340 132V201M1720 132V201" className={styles.far} />
+        <path d="M200 132V201M580 132V201M1340 132V201M1720 132V201" className={far} />
       </Ink>
 
       {/* Windows on both sides of the doors, left empty */}
@@ -365,7 +338,7 @@ export default function TrainInterior() {
         </Wash>
         <Ink>
           <rect x="640" y="140" width="640" height="98" rx="12" />
-          <rect x="652" y="150" width="616" height="78" rx="6" className={styles.far} />
+          <rect x="652" y="150" width="616" height="78" rx="6" className={far} />
           <path d={`M${stopX(0)} 206H${stopX(stations.length - 1)}`} stroke="var(--line-red)" strokeWidth="6" />
           {/* Small arrows between stops show the direction of travel */}
           {stations.slice(1).map((s, i) => (
@@ -410,7 +383,7 @@ export default function TrainInterior() {
       </Wash>
       <Ink>
         <path d="M0 900H1920" />
-        <path d="M760 914H1160" className={styles.far} />
+        <path d="M760 914H1160" className={far} />
       </Ink>
       <g>
         {speckles.map((s, i) => (

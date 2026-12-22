@@ -4,26 +4,6 @@
   height: 100%;
 }
 
-/* Ink lines: fill and stroke are inherited, so a shape can still set its own */
-.ink {
-  fill: none;
-  stroke: var(--ink);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Lines stay 1 to 1.5px on screen however big the scene is drawn */
-.ink * {
-  vector-effect: non-scaling-stroke;
-}
-
-/* Lighter, thinner lines for things further away or less important */
-.far {
-  stroke: var(--pencil);
-  stroke-width: 1;
-}
-
 /* Raised studs of the tactile paving, drawn as a dashed line */
 .studs {
   stroke: var(--pencil);

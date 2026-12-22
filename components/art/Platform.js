@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { art, stations } from "@/content/content";
+import { Ink, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./Platform.module.css";
 
 // The starting platform, seen straight on: ceiling, signs, glass platform
@@ -27,17 +28,6 @@ const vanish = { x: 960, y: 360 };
 function floorX(x, fromY, toY) {
   return vanish.x + ((x - vanish.x) * (toY - vanish.y)) / (fromY - vanish.y);
 }
-
-// A tiny seeded random number generator, so the terrazzo speckles land in
-// the same places on the server and in the browser.
-function seededRandom(seed) {
-  return () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  };
-}
-
-const round = (n) => Math.round(n * 10) / 10;
 
 // Terrazzo speckles: more and bigger near the camera, sparse far away.
 const random = seededRandom(42);
@@ -99,23 +89,6 @@ const boardingStrips = [700, 1220].map((x) => ({
     return `M${base - 13} ${y + 7}L${tip} ${y - 7}L${base + 13} ${y + 7}`;
   }),
 }));
-
-// Watercolour fills sit slightly off their lines, like a wash that misses.
-function Wash({ children }) {
-  return (
-    <g filter="url(#wash)" transform="translate(4 3)">
-      {children}
-    </g>
-  );
-}
-
-function Ink({ children, className = "" }) {
-  return (
-    <g filter="url(#ink)" className={`${styles.ink} ${className}`}>
-      {children}
-    </g>
-  );
-}
 
 // A route strip panel, laid out like the real ones: a thin red line with a
 // small white stop for each station, names alternating above and below the
@@ -190,7 +163,7 @@ function NoEntrySticker({ x, y }) {
       <rect x={x - 13} y={y - 15} width="26" height="32" rx="2" fill="var(--paper)" />
       <circle cx={x} cy={y - 2} r="8" stroke="var(--line-red)" strokeWidth="2" />
       <path d={`M${x - 6} ${y - 8}L${x + 6} ${y + 4}`} stroke="var(--line-red)" strokeWidth="2" />
-      <path d={`M${x - 8} ${y + 11}H${x + 8}`} className={styles.far} />
+      <path d={`M${x - 8} ${y + 11}H${x + 8}`} className={far} />
     </g>
   );
 }
@@ -208,11 +181,11 @@ function ScreenDoorLeaf({ id, x, numbered = false }) {
       </Wash>
       <Ink>
         <rect x={x} y={330} width={190} height={460} />
-        <rect x={x + 14} y={344} width={162} height={glassBottom - 344} className={styles.far} />
+        <rect x={x + 14} y={344} width={162} height={glassBottom - 344} className={far} />
         <path d={`M${x} ${glassBottom}H${x + 190}`} />
-        <path d={kickRibs(x + 4, x + 186)} className={styles.far} />
+        <path d={kickRibs(x + 4, x + 186)} className={far} />
         <path d={`M${x + 14} 636H${x + 176}M${x + 14} 644H${x + 176}`} />
-        <line x1={x + 40} y1={700} x2={x + 120} y2={580} className={styles.far} />
+        <line x1={x + 40} y1={700} x2={x + 120} y2={580} className={far} />
         <NoEntrySticker x={x + 150} y={520} />
         {numbered && <rect x={x + 22} y={354} width={46} height={24} rx="2" fill="var(--paper)" />}
       </Ink>
@@ -293,19 +266,19 @@ function FireHoseCabinet() {
         <rect x="28" y="646" width="94" height="114" />
         <line x1="114" y1="690" x2="114" y2="716" />
         {/* Reel: water pipe into the hub, hose coiled around it */}
-        <path d="M36 486V560H67" className={styles.far} />
+        <path d="M36 486V560H67" className={far} />
         <circle cx="75" cy="560" r="8" />
         {[18, 26, 33, 40].map((r) => (
           <circle key={r} cx="75" cy="560" r={r} stroke={red} />
         ))}
         {/* Valve wheel */}
         <circle cx="104" cy="502" r="9" />
-        <path d="M95 502H113M104 493V511" className={styles.far} />
+        <path d="M95 502H113M104 493V511" className={far} />
         {/* Hose end and nozzle hanging off the reel */}
         <path d="M115 560C118 584 112 600 108 614" stroke={red} />
         <rect x="103" y="614" width="10" height="16" rx="2" />
         {/* Reflection on the glass */}
-        <line x1="36" y1="630" x2="60" y2="600" className={styles.far} />
+        <line x1="36" y1="630" x2="60" y2="600" className={far} />
         {/* Extinguisher: body, handle and short hose */}
         <rect x="64" y="672" width="22" height="76" rx="9" stroke={red} />
         <path d="M70 672V664H82V672M82 666C94 670 94 690 88 704" />
@@ -439,7 +412,7 @@ export default function Platform({ trainIn = false }) {
           <rect x="0" y="300" width="1920" height="490" fill="var(--tile-wingyan)" opacity="0.6" />
           <rect x="0" y="740" width="1920" height="50" fill="var(--pencil)" opacity="0.25" />
         </Wash>
-        <Ink className={styles.far}>
+        <Ink className={far}>
           <path d={tileJoints} opacity="0.45" />
           <line x1="0" y1="740" x2="1920" y2="740" />
         </Ink>
@@ -461,8 +434,8 @@ export default function Platform({ trainIn = false }) {
           ))}
           <line x1="-40" y1="600" x2="1960" y2="600" />
           <line x1="-40" y1="622" x2="1960" y2="622" />
-          <line x1="140" y1="305" x2="140" y2="790" className={styles.far} />
-          <line x1="1780" y1="305" x2="1780" y2="790" className={styles.far} />
+          <line x1="140" y1="305" x2="140" y2="790" className={far} />
+          <line x1="1780" y1="305" x2="1780" y2="790" className={far} />
         </Ink>
         <g id="train-doors">
           <TrainDoorLeaf id="train-door-left" x={800} stripeX={804} />
@@ -502,7 +475,7 @@ export default function Platform({ trainIn = false }) {
 
       <Ink>
         {/* Ceiling slats and the light strip under them */}
-        <path d={slats} className={styles.far} opacity="0.6" />
+        <path d={slats} className={far} opacity="0.6" />
         <line x1="0" y1="150" x2="1920" y2="150" />
         <line x1="0" y1="190" x2="1920" y2="190" />
 
@@ -516,12 +489,12 @@ export default function Platform({ trainIn = false }) {
         {/* Glass panels with a joint and a couple of reflection streaks each */}
         <rect x="150" y="300" width="590" height="490" />
         <rect x="1180" y="300" width="590" height="490" />
-        <line x1="445" y1="300" x2="445" y2="790" className={styles.far} />
-        <line x1="1475" y1="300" x2="1475" y2="790" className={styles.far} />
-        <path d="M190 700L310 580M220 710L350 580M1230 700L1350 580M1600 710L1700 610" className={styles.far} />
+        <line x1="445" y1="300" x2="445" y2="790" className={far} />
+        <line x1="1475" y1="300" x2="1475" y2="790" className={far} />
+        <path d="M190 700L310 580M220 710L350 580M1230 700L1350 580M1600 710L1700 610" className={far} />
         {/* Kick panels under the glass, and the rail across it */}
         <path d={`M150 ${glassBottom}H740M1180 ${glassBottom}H1770`} />
-        <path d={kickRibs(154, 736) + kickRibs(1184, 1766)} className={styles.far} />
+        <path d={kickRibs(154, 736) + kickRibs(1184, 1766)} className={far} />
         <path d="M150 636H740M150 644H740M1180 636H1770M1180 644H1770" />
         {/* Stickers and notices on the glass */}
         {[300, 600, 1320, 1620].map((x) => (
@@ -540,13 +513,13 @@ export default function Platform({ trainIn = false }) {
 
         {/* Platform edge and the grooved threshold plate under the door */}
         <line x1="0" y1="790" x2="1920" y2="790" />
-        <path d="M770 795H1150M770 799H1150M770 803H1150M770 807H1150" className={styles.far} />
+        <path d="M770 795H1150M770 799H1150M770 803H1150M770 807H1150" className={far} />
         <path d="M770 790V812M1150 790V812" />
 
         {/* Platform edge nosing along the fixed panels */}
         <line x1="0" y1="812" x2="1920" y2="812" />
-        <line x1="0" y1="826" x2="760" y2="826" className={styles.far} />
-        <line x1="1160" y1="826" x2="1920" y2="826" className={styles.far} />
+        <line x1="0" y1="826" x2="760" y2="826" className={far} />
+        <line x1="1160" y1="826" x2="1920" y2="826" className={far} />
 
         {/* In front of the door: the yellow mind-the-gap strip with a safety
             sign at each end, then the dark arrow band right against it */}
@@ -580,7 +553,7 @@ export default function Platform({ trainIn = false }) {
         <line x1="7" y1="943" x2="1920" y2="943" className={styles.studs} />
 
         {/* Floor tile seams and terrazzo speckles */}
-        <path d={seams} className={styles.far} />
+        <path d={seams} className={far} />
       </Ink>
 
       <g stroke="none">
