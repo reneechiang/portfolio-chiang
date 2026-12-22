@@ -151,3 +151,33 @@
   font-weight: 600;
   text-decoration: none;
 }
+
+/* The back of the Wingyan card */
+.card {
+  max-width: 32rem;
+  margin: 0 auto;
+  padding: 1.75rem 2rem;
+  border: 3px solid var(--line-red);
+  border-radius: 1.25rem;
+}
+
+.contacts {
+  margin-bottom: 1.25rem;
+}
+
+.contacts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.contacts dt {
+  flex: 0 0 6rem;
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+}
+
+.contacts dd {
+  overflow-wrap: anywhere;
+}

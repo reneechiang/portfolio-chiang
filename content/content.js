@@ -182,5 +182,7 @@ export const ui = {
     resumePreview: "Resume preview",
     openResume: "Open the resume in a new tab",
     printTicket: "Print ticket",
+    copyEmail: "Copy email",
+    copied: "Copied",
   },
 };

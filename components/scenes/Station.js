@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import Contact from "@/components/stations/Contact";
 import Experience from "@/components/stations/Experience";
 import Projects from "@/components/stations/Projects";
 import Resume from "@/components/stations/Resume";
@@ -13,6 +14,7 @@ const sections = {
   projects: Projects,
   skills: Skills,
   resume: Resume,
+  contact: Contact,
 };
 
 // One stop on the line: the mini route map, the station's name on its tile
