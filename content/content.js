@@ -130,6 +130,17 @@ export const skills = [
   },
 ];
 
+// The Wingyan Line's stops, in riding order. `id` also names the station's
+// tile colour variable in globals.css (--tile-about and so on).
+export const stations = [
+  { id: "about", name: "About" },
+  { id: "experience", name: "Experience" },
+  { id: "projects", name: "Projects" },
+  { id: "skills", name: "Skills" },
+  { id: "resume", name: "Resume" },
+  { id: "contact", name: "Contact" },
+];
+
 // Headings, buttons and other interface text.
 export const ui = {
   sections: {
@@ -157,5 +168,13 @@ export const ui = {
     title: "The Wingyan Line",
     message:
       "This line is still under construction. Switch to Recruiter at the top of the page to see my work.",
+  },
+  train: {
+    intro: "Choose a stop to ride there.",
+  },
+  station: {
+    routeMap: "Wingyan Line route map",
+    youAreHere: "You are here",
+    backToTrain: "Back to train",
   },
 };
