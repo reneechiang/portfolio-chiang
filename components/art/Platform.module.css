@@ -31,8 +31,10 @@
   stroke-dasharray: 4 10;
 }
 
-.stationName,
 .sign,
+.currentStop,
+.gap,
+.doorNumber,
 .small,
 .number,
 .board,
@@ -45,11 +47,6 @@
   fill: var(--ink);
 }
 
-.stationName {
-  font-size: 84px;
-  letter-spacing: 0.04em;
-}
-
 .sign {
   font-size: 34px;
 }
@@ -57,6 +54,12 @@
 .small {
   font-size: 15px;
   font-weight: 400;
+}
+
+/* The current stop's name, cream on its navy box */
+.currentStop {
+  font-size: 13px;
+  fill: var(--sign-cream);
 }
 
 .number {
@@ -88,4 +91,16 @@
 .label {
   font-size: 15px;
   fill: var(--sign-cream);
+}
+
+/* Bold black lettering on the yellow mind-the-gap strip */
+.gap {
+  font-size: 20px;
+  fill: var(--sign-navy);
+}
+
+/* The door's number on its white label */
+.doorNumber {
+  font-size: 15px;
+  fill: var(--sign-navy);
 }

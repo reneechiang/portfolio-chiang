@@ -117,60 +117,125 @@ function Ink({ children, className = "" }) {
   );
 }
 
-// A route strip panel: a red line with a dot for each stop. The first stop
-// (where the visitor is) is filled in.
+// A route strip panel, laid out like the real ones: a thin red line with a
+// small white stop for each station, names alternating above and below the
+// line so they have room, and the current stop (the first) named in a navy
+// box. A red band in the line's colour runs along the panel's bottom edge.
 function RouteStrip({ x, width }) {
   const gap = (width - 80) / (stops.length - 1);
+  const lineY = 256;
   return (
     <g>
       <Ink>
+        <rect x={x + 1} y="283" width={width - 2} height="6" fill="var(--line-red)" stroke="none" />
         <line
           x1={x + 40}
-          y1={262}
+          y1={lineY}
           x2={x + width - 40}
-          y2={262}
+          y2={lineY}
           stroke="var(--line-red)"
-          strokeWidth="3"
+          strokeWidth="4"
         />
         {stops.map((name, i) => (
-          <circle
-            key={name}
-            cx={x + 40 + i * gap}
-            cy={262}
-            r="7"
-            fill={i === 0 ? "var(--line-red)" : "var(--paper)"}
-            stroke="var(--line-red)"
-          />
+          <circle key={name} cx={x + 40 + i * gap} cy={lineY} r="6" fill="var(--paper)" />
         ))}
       </Ink>
-      {stops.map((name, i) => (
-        <text
-          key={name}
-          x={x + 40 + i * gap}
-          y={240}
-          textAnchor="middle"
-          className={styles.small}
-        >
-          {name}
-        </text>
-      ))}
+      {stops.map((name, i) => {
+        const cx = x + 40 + i * gap;
+        if (i === 0) {
+          // Roughly 8px per letter at this size, plus padding.
+          const boxWidth = name.length * 8 + 14;
+          return (
+            <g key={name}>
+              <rect x={cx - boxWidth / 2} y="264" width={boxWidth} height="17" rx="2" fill="var(--sign-navy)" />
+              <text x={cx} y="277" textAnchor="middle" className={styles.currentStop}>
+                {name}
+              </text>
+            </g>
+          );
+        }
+        return (
+          <text
+            key={name}
+            x={cx}
+            y={i % 2 === 0 ? 278 : 243}
+            textAnchor="middle"
+            className={styles.small}
+          >
+            {name}
+          </text>
+        );
+      })}
     </g>
   );
 }
 
 // One sliding leaf of a platform screen door: a glass panel in a thin frame.
-function ScreenDoorLeaf({ id, x }) {
+// The glass on the screen doors and fixed panels stops at this height; below
+// it is a ribbed stainless steel kick panel.
+const glassBottom = 716;
+
+// Horizontal ribs across a kick panel from x1 to x2.
+function kickRibs(x1, x2) {
+  let d = "";
+  for (let y = glassBottom + 8; y < 788; y += 8) d += `M${x1} ${y}H${x2}`;
+  return d;
+}
+
+// A small square sticker on the glass: a red ring with a slash through it.
+function NoEntrySticker({ x, y }) {
+  return (
+    <g>
+      <rect x={x - 13} y={y - 15} width="26" height="32" rx="2" fill="var(--paper)" />
+      <circle cx={x} cy={y - 2} r="8" stroke="var(--line-red)" strokeWidth="2" />
+      <path d={`M${x - 6} ${y - 8}L${x + 6} ${y + 4}`} stroke="var(--line-red)" strokeWidth="2" />
+      <path d={`M${x - 8} ${y + 11}H${x + 8}`} className={styles.far} />
+    </g>
+  );
+}
+
+// One sliding leaf of a platform screen door: a glass panel in a steel
+// frame, a rail across the glass and a ribbed kick panel at the bottom.
+// The numbered leaf carries the door's number label at its top corner.
+function ScreenDoorLeaf({ id, x, numbered = false }) {
   return (
     <g id={id}>
+      <rect x={x} y={glassBottom} width={190} height={790 - glassBottom} fill="var(--paper)" />
       <Wash>
-        <rect x={x + 14} y={344} width={162} height={432} fill="var(--sky)" opacity="0.2" />
+        <rect x={x + 14} y={344} width={162} height={glassBottom - 344} fill="var(--sky)" opacity="0.2" />
+        <rect x={x} y={glassBottom} width={190} height={790 - glassBottom} fill="var(--pencil)" opacity="0.25" />
       </Wash>
       <Ink>
         <rect x={x} y={330} width={190} height={460} />
-        <rect x={x + 14} y={344} width={162} height={432} className={styles.far} />
-        <rect x={x + 24} y={356} width={36} height={20} className={styles.far} />
-        <line x1={x + 40} y1={720} x2={x + 120} y2={600} className={styles.far} />
+        <rect x={x + 14} y={344} width={162} height={glassBottom - 344} className={styles.far} />
+        <path d={`M${x} ${glassBottom}H${x + 190}`} />
+        <path d={kickRibs(x + 4, x + 186)} className={styles.far} />
+        <path d={`M${x + 14} 636H${x + 176}M${x + 14} 644H${x + 176}`} />
+        <line x1={x + 40} y1={700} x2={x + 120} y2={580} className={styles.far} />
+        <NoEntrySticker x={x + 150} y={520} />
+        {numbered && <rect x={x + 22} y={354} width={46} height={24} rx="2" fill="var(--paper)" />}
       </Ink>
+      {numbered && (
+        <text x={x + 45} y={372} textAnchor="middle" className={styles.doorNumber}>
+          {text.doorNumber}
+        </text>
+      )}
+    </g>
+  );
+}
+
+// A red notice on the fixed glass, with a row of small white pictograms.
+function GlassNotice({ x }) {
+  return (
+    <g>
+      <rect x={x} y="340" width="96" height="28" rx="2" fill="var(--line-red)" />
+      {[18, 48, 78].map((dx) => (
+        <g key={dx}>
+          <circle cx={x + dx} cy="354" r="9" fill="var(--sign-cream)" stroke="none" />
+          <circle cx={x + dx} cy="350" r="2" fill="var(--line-red)" stroke="none" />
+          <path d={`M${x + dx} 353V359M${x + dx - 3} 356H${x + dx + 3}`} stroke="var(--line-red)" />
+        </g>
+      ))}
     </g>
   );
 }
@@ -251,23 +316,28 @@ function FireHoseCabinet() {
   );
 }
 
-// A small arrow on the floor: "up" points into the train, "down" out of it.
-function FloorArrow({ x, y, direction, fill }) {
-  const tip = direction === "up" ? -9 : 9;
+// A solid arrow on the floor, centred on (x, y): "up" points into the
+// train, "down" out of it.
+function FloorArrow({ x, y, direction, fill = "var(--sign-cream)" }) {
+  const s = direction === "up" ? 1 : -1;
   return (
     <path
-      d={`M${x - 11} ${y - tip}L${x} ${y + tip}L${x + 11} ${y - tip}`}
-      fill={fill || "none"}
-      stroke="var(--sign-cream)"
-      strokeWidth="2.5"
+      d={`M${x} ${y - 13 * s}L${x + 13} ${y}H${x + 5}V${y + 12 * s}H${x - 5}V${y}H${x - 13}Z`}
+      fill={fill}
+      stroke="none"
     />
   );
 }
 
-// A small warning triangle with an exclamation mark, for the yellow strip.
-function WarningTriangle({ x }) {
+// A red-ringed safety sign at the ends of the mind-the-gap strip: a person
+// stepping across the gap.
+function GapSign({ x }) {
   return (
-    <path d={`M${x - 9} 831L${x} 816L${x + 9} 831ZM${x} 821V826M${x} 828.5V829`} />
+    <g>
+      <circle cx={x} cy="827" r="11" fill="var(--paper)" stroke="var(--line-red)" strokeWidth="2.5" />
+      <circle cx={x - 1} cy="821" r="2" fill="var(--ink)" stroke="none" />
+      <path d={`M${x - 1} 823L${x} 829M${x} 829L${x - 4} 834M${x} 829L${x + 4} 833M${x - 4} 826L${x + 4} 825`} strokeWidth="1.5" />
+    </g>
   );
 }
 
@@ -362,7 +432,7 @@ export default function Platform({ trainIn = false }) {
       aria-hidden="true"
       focusable="false"
     >
-      {/* Track wall behind the glass: mosaic tiles and the station name. */}
+      {/* Track wall behind the glass: mosaic tiles. */}
       <g>
         <Wash>
           <rect x="0" y="300" width="1920" height="490" fill="var(--tile-wingyan)" opacity="0.6" />
@@ -372,11 +442,6 @@ export default function Platform({ trainIn = false }) {
           <path d={tileJoints} opacity="0.45" />
           <line x1="0" y1="740" x2="1920" y2="740" />
         </Ink>
-        {[445, 1475].map((x) => (
-          <text key={x} x={x} y="580" textAnchor="middle" className={styles.stationName}>
-            {text.stationName}
-          </text>
-        ))}
       </g>
 
       {/* The train. Out of sight to the right until it arrives. */}
@@ -413,16 +478,21 @@ export default function Platform({ trainIn = false }) {
         <rect x="1150" y="300" width="30" height="490" />
         <rect x="770" y="300" width="380" height="30" />
         <rect x="0" y="790" width="1920" height="290" />
+        <rect x="150" y={glassBottom} width="590" height={790 - glassBottom} />
+        <rect x="1180" y={glassBottom} width="590" height={790 - glassBottom} />
       </g>
 
       {/* Fixed station structure: colour washes, then ink lines. */}
       <Wash>
-        <rect x="150" y="300" width="590" height="490" fill="var(--sky)" opacity="0.22" />
-        <rect x="1180" y="300" width="590" height="490" fill="var(--sky)" opacity="0.22" />
+        <rect x="150" y="300" width="590" height={glassBottom - 300} fill="var(--sky)" opacity="0.22" />
+        <rect x="1180" y="300" width="590" height={glassBottom - 300} fill="var(--sky)" opacity="0.22" />
+        <rect x="150" y={glassBottom} width="590" height={790 - glassBottom} fill="var(--pencil)" opacity="0.25" />
+        <rect x="1180" y={glassBottom} width="590" height={790 - glassBottom} fill="var(--pencil)" opacity="0.25" />
         <rect x="0" y="790" width="1920" height="22" fill="var(--pencil)" opacity="0.25" />
         <rect x="0" y="812" width="1920" height="268" fill="var(--pencil)" opacity="0.08" />
-        <rect x="0" y="812" width="1920" height="24" fill="var(--platform-yellow)" opacity="0.6" />
-        <rect x="770" y="842" width="380" height="32" fill="var(--sign-navy)" opacity="0.75" />
+        <rect x="0" y="812" width="1920" height="14" fill="var(--pencil)" opacity="0.22" />
+        <rect x="760" y="812" width="400" height="30" fill="var(--platform-yellow)" opacity="0.85" />
+        <rect x="760" y="842" width="400" height="38" fill="var(--sign-navy)" opacity="0.8" />
         {boardingStrips.map(({ shape }) => (
           <path key={shape} d={shape} fill="var(--sign-navy)" opacity="0.75" />
         ))}
@@ -438,6 +508,7 @@ export default function Platform({ trainIn = false }) {
         {/* Sign band: two route strips with the platform sign between */}
         <rect x="120" y="200" width="560" height="90" />
         <rect x="700" y="200" width="520" height="90" />
+        <rect x="701" y="283" width="518" height="6" fill="var(--line-red)" stroke="none" />
         <rect x="1240" y="200" width="560" height="90" />
         <line x1="0" y1="300" x2="1920" y2="300" />
 
@@ -446,7 +517,17 @@ export default function Platform({ trainIn = false }) {
         <rect x="1180" y="300" width="590" height="490" />
         <line x1="445" y1="300" x2="445" y2="790" className={styles.far} />
         <line x1="1475" y1="300" x2="1475" y2="790" className={styles.far} />
-        <path d="M190 720L330 580M220 760L380 600M1230 700L1350 580M1600 760L1720 640" className={styles.far} />
+        <path d="M190 700L310 580M220 710L350 580M1230 700L1350 580M1600 710L1700 610" className={styles.far} />
+        {/* Kick panels under the glass, and the rail across it */}
+        <path d={`M150 ${glassBottom}H740M1180 ${glassBottom}H1770`} />
+        <path d={kickRibs(154, 736) + kickRibs(1184, 1766)} className={styles.far} />
+        <path d="M150 636H740M150 644H740M1180 636H1770M1180 644H1770" />
+        {/* Stickers and notices on the glass */}
+        {[300, 600, 1320, 1620].map((x) => (
+          <NoEntrySticker key={x} x={x} y={520} />
+        ))}
+        <GlassNotice x={624} />
+        <GlassNotice x={1200} />
 
         {/* Door frame and the door-closing light above it */}
         <rect x="740" y="300" width="440" height="490" />
@@ -461,20 +542,22 @@ export default function Platform({ trainIn = false }) {
         <path d="M770 795H1150M770 799H1150M770 803H1150M770 807H1150" className={styles.far} />
         <path d="M770 790V812M1150 790V812" />
 
-        {/* Yellow mind-the-gap strip: raised edges, a warning at the door */}
+        {/* Platform edge nosing along the fixed panels */}
         <line x1="0" y1="812" x2="1920" y2="812" />
-        <line x1="0" y1="836" x2="1920" y2="836" />
-        <path d="M0 815H1920M0 833H1920" className={styles.far} />
-        <WarningTriangle x={862} />
-        <WarningTriangle x={1058} />
+        <line x1="0" y1="826" x2="760" y2="826" className={styles.far} />
+        <line x1="1160" y1="826" x2="1920" y2="826" className={styles.far} />
 
-        {/* Exit strip in front of the door: in at the sides, out in the middle */}
-        <rect x="770" y="842" width="380" height="32" />
-        <FloorArrow x={810} y={858} direction="up" />
-        <FloorArrow x={870} y={858} direction="up" />
-        <FloorArrow x={960} y={858} direction="down" fill="var(--hills)" />
-        <FloorArrow x={1050} y={858} direction="up" />
-        <FloorArrow x={1110} y={858} direction="up" />
+        {/* In front of the door: the yellow mind-the-gap strip with a safety
+            sign at each end, then the dark arrow band right against it */}
+        <rect x="760" y="812" width="400" height="30" />
+        <GapSign x={782} />
+        <GapSign x={1138} />
+        <rect x="760" y="842" width="400" height="38" />
+        <FloorArrow x={805} y={861} direction="up" />
+        <FloorArrow x={870} y={861} direction="up" />
+        <FloorArrow x={960} y={861} direction="down" fill="var(--hills)" />
+        <FloorArrow x={1050} y={861} direction="up" />
+        <FloorArrow x={1115} y={861} direction="up" />
 
         {/* Boarding strips beside the door, chevrons pointing in */}
         {boardingStrips.map(({ shape, chevrons }) => (
@@ -529,13 +612,13 @@ export default function Platform({ trainIn = false }) {
           {text.towards} {terminus}
         </text>
       </g>
-      <text x="960" y="830" textAnchor="middle" className={styles.small}>
+      <text x="960" y="834" textAnchor="middle" className={styles.gap}>
         {text.mindTheGap}
       </text>
       <FireHoseCabinet />
 
       <g id="screen-doors">
-        <ScreenDoorLeaf id="screen-door-left" x={770} />
+        <ScreenDoorLeaf id="screen-door-left" x={770} numbered />
         <ScreenDoorLeaf id="screen-door-right" x={960} />
       </g>
 

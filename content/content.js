@@ -179,6 +179,8 @@ export const art = {
     clockPlaceholder: "--:--",
     mindTheGap: "Please mind the gap",
     fireHose: "Fire hose",
+    // Car 1, door 3: the label on the screen door
+    doorNumber: "1-3",
   },
   train: {
     // The decal across the top of each door leaf
