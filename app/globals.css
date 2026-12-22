@@ -24,6 +24,9 @@
   --tile-skills: #ddbe7e;
   --tile-resume: #c3b6cc;
   --tile-contact: #8ec3bd;
+  /* Art only: the starting stop's wall and the platform queue lines */
+  --tile-wingyan: #dccbb3;
+  --queue-orange: #d9925b;
 }
 
 /* Screen only, so printed pages always use the day colours */
@@ -48,6 +51,8 @@
     --tile-skills: #5e4f2a;
     --tile-resume: #4e4559;
     --tile-contact: #2f5a57;
+    --tile-wingyan: #4a4237;
+    --queue-orange: #b5784a;
   }
 }
 

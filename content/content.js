@@ -166,6 +166,22 @@ export const stations = [
   { id: "contact", name: "Contact" },
 ];
 
+// Words drawn inside the scene art (signs, boards, floor markings).
+export const art = {
+  platform: {
+    // The stop the ride starts from, before the six section stations.
+    stationName: "Wingyan",
+    platformNumber: "1",
+    // Followed by the last station's name: "to Contact".
+    towards: "to",
+    nextTrains: ["3 min", "8 min"],
+    // Shown until the board shows the visitor's local time.
+    clockPlaceholder: "--:--",
+    mindTheGap: "Please mind the gap",
+    fireHose: "Fire hose",
+  },
+};
+
 // Headings, buttons and other interface text.
 export const ui = {
   sections: {
