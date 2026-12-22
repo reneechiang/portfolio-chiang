@@ -1,17 +1,34 @@
-import { stations } from "@/content/content";
+import { useEffect, useRef } from "react";
+import RouteMap from "@/components/ui/RouteMap";
+import { stations, ui } from "@/content/content";
 import styles from "./Station.module.css";
 
-// One stop on the line: the station's name on its tile wall, then its section.
-export default function Station({ id }) {
+// One stop on the line: the mini route map, the station's name on its tile
+// wall, its section, and a way back to the train.
+export default function Station({ id, onSelect, onBack }) {
   const station = stations.find((s) => s.id === id);
+  const headingRef = useRef(null);
+
+  // Move keyboard and screen reader focus to the new station's name, so
+  // visitors land at the top of what just appeared.
+  useEffect(() => {
+    headingRef.current.focus();
+  }, [id]);
+
   return (
     <main className={styles.page}>
+      <RouteMap current={id} onSelect={onSelect} size="mini" />
       <div
         className={styles.wall}
         style={{ "--tile": `var(--tile-${station.id})` }}
       >
-        <h1>{station.name}</h1>
+        <h1 ref={headingRef} tabIndex={-1}>
+          {station.name}
+        </h1>
       </div>
+      <button type="button" className={styles.back} onClick={onBack}>
+        {ui.station.backToTrain}
+      </button>
     </main>
   );
 }
