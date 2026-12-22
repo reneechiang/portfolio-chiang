@@ -100,6 +100,47 @@ a {
   white-space: nowrap;
 }
 
+/* Paper for the ride view: a faint vignette (::before) and a fine grain
+   (::after) laid over the whole screen. Neither catches clicks. The grain is
+   SVG noise; stitchTiles makes the tile edges meet without a seam. */
+:root {
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+  --grain-opacity: 0.18;
+  --grain-blend: multiply;
+  --vignette: rgb(74 63 54 / 0.16);
+}
+
+@media screen {
+  :root[data-theme="night"] {
+    --grain-opacity: 0.1;
+    --grain-blend: screen;
+    --vignette: rgb(0 0 0 / 0.35);
+  }
+}
+
+html[data-view="ride"] body::before,
+html[data-view="ride"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+}
+
+html[data-view="ride"] body::before {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 55%,
+    var(--vignette) 100%
+  );
+}
+
+html[data-view="ride"] body::after {
+  background: var(--grain);
+  opacity: var(--grain-opacity);
+  mix-blend-mode: var(--grain-blend);
+}
+
 /* Lights dim when the theme changes: ride view only, and never for visitors
    who ask for reduced motion. */
 @media (prefers-reduced-motion: no-preference) {
@@ -124,5 +165,10 @@ a {
     font-size: 10.5pt;
     line-height: 1.4;
     background: none;
+  }
+
+  html[data-view] body::before,
+  html[data-view] body::after {
+    display: none;
   }
 }
