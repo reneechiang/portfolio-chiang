@@ -135,6 +135,26 @@ export const skills = [
   },
 ];
 
+export const about = {
+  boardTitle: "Station information",
+  bio: [
+    "I’m Renee, a Computer Science and Software Engineering student at the University of Washington Bothell, graduating in December 2027.",
+    "Leading and training teammates in fast-paced jobs taught me to stay calm in busy moments, explain things clearly and solve problems on the spot, and I bring that same approach to software.",
+    "I love building clean, responsive interfaces that feel intuitive to use, backed by code that’s efficient and easy to follow.",
+    "Working in aerospace has always been one of my biggest goals, and in summer 2027 I’ll take a real step toward it as a software engineering intern in Northrop Grumman’s space sector.",
+  ],
+  posters: [
+    { id: "piano", title: "Piano", line: "Off one keyboard and onto another." },
+    {
+      id: "cube",
+      title: "Rubik’s cube",
+      line: "Always one algorithm away from solved.",
+    },
+    { id: "f1", title: "Formula 1", line: "Race weekends are non-negotiable." },
+    { id: "reading", title: "Reading", line: "Usually halfway through a book." },
+  ],
+};
+
 // The Wingyan Line's stops, in riding order. `id` also names the station's
 // tile colour variable in globals.css (--tile-about and so on).
 export const stations = [

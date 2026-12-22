@@ -1,4 +1,5 @@
 import { useEffect, useRef } from "react";
+import About from "@/components/stations/About";
 import Contact from "@/components/stations/Contact";
 import Experience from "@/components/stations/Experience";
 import Projects from "@/components/stations/Projects";
@@ -10,6 +11,7 @@ import styles from "./Station.module.css";
 
 // Which section each station shows
 const sections = {
+  about: About,
   experience: Experience,
   projects: Projects,
   skills: Skills,

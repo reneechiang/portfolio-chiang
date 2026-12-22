@@ -181,3 +181,33 @@
 .contacts dd {
   overflow-wrap: anywhere;
 }
+
+/* Station information board: a navy header strip over the notice */
+.board {
+  border: 2px solid var(--sign-navy);
+  border-radius: 0.375rem;
+}
+
+.boardTitle {
+  padding: 0.5rem 1rem;
+  color: var(--sign-cream);
+  background: var(--sign-navy);
+  font-size: 1.125rem;
+}
+
+.boardBody {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+}
+
+/* The About posters are small, so four fit in a row */
+.funPosters {
+  grid-template-columns: repeat(auto-fit, minmax(min(11rem, 100%), 1fr));
+  margin-top: 2rem;
+  list-style: none;
+}
+
+.funPosters h3 {
+  font-size: 1.25rem;
+}
