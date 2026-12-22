@@ -90,8 +90,10 @@ export const projects = [
   },
 ];
 
+// `exit` is the letter on the Skills station's exit sign.
 export const skills = [
   {
+    exit: "A",
     group: "Languages",
     items: [
       "Python",
@@ -107,10 +109,12 @@ export const skills = [
     ],
   },
   {
+    exit: "B",
     group: "Frameworks & Libraries",
     items: ["React", "Next.js", "Node.js", "Tailwind CSS"],
   },
   {
+    exit: "C",
     group: "Developer Tools",
     items: [
       "Git",
@@ -125,6 +129,7 @@ export const skills = [
     ],
   },
   {
+    exit: "D",
     group: "Data & Analytics",
     items: ["Tableau", "Power BI", "Excel"],
   },
@@ -173,5 +178,6 @@ export const ui = {
   station: {
     routeMap: "Wingyan Line route map",
     backToTrain: "Back to train",
+    exit: "Exit",
   },
 };

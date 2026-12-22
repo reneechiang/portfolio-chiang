@@ -91,3 +91,30 @@
   margin-top: 1rem;
   list-style: none;
 }
+
+/* Exit directory: navy sign strips, each with its exit letter */
+.exits {
+  display: grid;
+  gap: 1.75rem;
+}
+
+.exitSign {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  color: var(--sign-cream);
+  background: var(--sign-navy);
+  font-size: 1.25rem;
+}
+
+.exitLetter {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.25rem;
+  color: var(--sign-navy);
+  background: var(--platform-yellow);
+}

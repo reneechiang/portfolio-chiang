@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import Experience from "@/components/stations/Experience";
 import Projects from "@/components/stations/Projects";
+import Skills from "@/components/stations/Skills";
 import RouteMap from "@/components/ui/RouteMap";
 import { stations, ui } from "@/content/content";
 import styles from "./Station.module.css";
@@ -9,6 +10,7 @@ import styles from "./Station.module.css";
 const sections = {
   experience: Experience,
   projects: Projects,
+  skills: Skills,
 };
 
 // One stop on the line: the mini route map, the station's name on its tile
