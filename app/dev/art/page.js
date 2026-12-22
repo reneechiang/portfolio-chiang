@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import PlatformPreview from "./PlatformPreview";
 import styles from "./page.module.css";
 
 // A workbench for the art, only in `npm run dev`. Its labels are tools for
@@ -28,6 +29,8 @@ const palette = [
   "--tile-skills",
   "--tile-resume",
   "--tile-contact",
+  "--tile-wingyan",
+  "--queue-orange",
 ];
 
 // Set only at night, so their chips are empty by day.
@@ -89,6 +92,9 @@ export default function ArtPreview() {
           <figcaption>#ink + #wash</figcaption>
         </figure>
       </div>
+
+      <h2>Platform</h2>
+      <PlatformPreview />
     </main>
   );
 }

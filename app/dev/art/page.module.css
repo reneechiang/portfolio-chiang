@@ -45,3 +45,15 @@
   height: auto;
   border: 1px dashed var(--pencil);
 }
+
+.option {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+/* Full width of the page, at the scenes' 16:9 shape */
+.scene {
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  aspect-ratio: 16 / 9;
+}
