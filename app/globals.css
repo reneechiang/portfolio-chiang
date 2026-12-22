@@ -12,6 +12,11 @@
   --sign-cream: #f4ede0;
   --sky: #cfdce3;
   --hills: #9db19a;
+  /* The avatar keeps the same clothes at night, so these have no night set. */
+  --avatar-hoodie: #a7a7a4;
+  --avatar-pants: #2b2b2e;
+  --avatar-sneakers: #f3f1ec;
+  --avatar-hair: #1f1b1a;
   /* Each station's mosaic wall. Ink text stays above 4.5:1 on all of them. */
   --tile-about: #e3a79e;
   --tile-experience: #a9c2a4;
