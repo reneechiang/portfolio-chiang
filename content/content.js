@@ -174,7 +174,6 @@ export const ui = {
   },
   station: {
     routeMap: "Wingyan Line route map",
-    youAreHere: "You are here",
     backToTrain: "Back to train",
   },
 };
