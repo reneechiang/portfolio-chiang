@@ -1,0 +1,52 @@
+/* Swaying parts turn around their own top edge: the crown for the hair, the
+   top of the band for the hem. */
+.sways {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+}
+
+/* Seams, pockets and her features: dark, the same by day and night */
+.detail {
+  fill: #17161a;
+  opacity: 0.8;
+}
+
+/* One soft shadow wash: under each puff of the jacket and in the trouser
+   folds */
+.shade {
+  fill: #0e121a;
+  opacity: 0.18;
+}
+
+/* Fold lines on the dark trousers: a darker green, not ink */
+.fold {
+  fill: #0e121a;
+  opacity: 0.3;
+}
+
+/* Her hand-drawn eyes and nose: thin dark lines, sized with her */
+.features {
+  fill: none;
+  stroke: #2a2420;
+  stroke-width: 0.6;
+  stroke-linecap: round;
+}
+
+.lash {
+  fill: #2a2420;
+  stroke-width: 0.4;
+}
+
+.pupil {
+  fill: #2a2420;
+  stroke: none;
+}
+
+.faint {
+  opacity: 0.6;
+}
+
+/* Lines over her dark hair are lighter, so they show */
+.hairLines {
+  stroke: #6e7584;
+}
