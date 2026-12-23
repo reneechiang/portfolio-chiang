@@ -74,3 +74,9 @@
   height: 30rem;
   border: 1px dashed var(--pencil);
 }
+
+.walkFrame {
+  display: block;
+  height: 16rem;
+  border: 1px dashed var(--pencil);
+}

@@ -21,10 +21,13 @@ const palette = [
   "--window-light",
   "--neon-red",
   "--neon-teal",
+  "--avatar-jacket",
   "--avatar-hoodie",
   "--avatar-pants",
-  "--avatar-sneakers",
+  "--avatar-shoes",
   "--avatar-hair",
+  "--avatar-skin",
+  "--avatar-eyes",
   "--tile-about",
   "--tile-experience",
   "--tile-projects",
@@ -96,14 +99,32 @@ export default function ArtPreview() {
       </div>
 
       <h2>Avatar</h2>
+      {/* Each avatar gets its own id, so none clash with the one on the platform */}
       <div className={styles.avatars}>
         <figure>
-          {/* Her own id, so it doesn't clash with the one on the platform */}
           <svg viewBox="-110 -590 220 600" className={styles.avatar}>
-            <Avatar id="avatar-preview" />
+            <Avatar id="preview-back" />
           </svg>
           <figcaption>Standing, from behind</figcaption>
         </figure>
+        <figure>
+          <svg viewBox="-110 -590 220 600" className={styles.avatar}>
+            <Avatar id="preview-three-quarter" pose="threeQuarter" />
+          </svg>
+          <figcaption>Standing, three-quarter</figcaption>
+        </figure>
+      </div>
+
+      <h3>Walking from behind, frames 1 to 6</h3>
+      <div className={styles.avatars}>
+        {[1, 2, 3, 4, 5, 6].map((frame) => (
+          <figure key={frame}>
+            <svg viewBox="-110 -590 220 600" className={styles.walkFrame}>
+              <Avatar id={`preview-walk-${frame}`} pose="walk" frame={frame} />
+            </svg>
+            <figcaption>{frame}</figcaption>
+          </figure>
+        ))}
       </div>
 
       <h2>Platform</h2>
