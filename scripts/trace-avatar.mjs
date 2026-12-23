@@ -69,7 +69,8 @@ const BG = 0, HAIR = 1, SKIN = 2, HOODIE = 3, JACKET = 4, PANTS = 5, SHOE = 6;
 const DARK = 7; // very dark: hair, trouser shadow or an ink line, decided later
 const UNK = 8; // not decided yet
 const EYES = 9;
-const LABELS = 10;
+const HEM = 10; // the hoodie's hem, split off once the parts are sorted
+const LABELS = 11;
 
 // Sample colours from the sheet. Each pixel takes the part of the nearest one.
 const SAMPLES = [
@@ -542,11 +543,34 @@ function boxBlur(tone, w, h, r) {
   return out;
 }
 
+// What lies under her hair: each hair pixel takes the nearest part that is not
+// hair, or paper. Each part is then traced whole, so nothing opens up behind
+// the hair when it sways.
+function underHair(lab, w, h) {
+  const under = lab.slice();
+  let edge = [];
+  for (let i = 0; i < w * h; i++) if (lab[i] !== HAIR) edge.push(i);
+  while (edge.length) {
+    const next = [];
+    for (const i of edge) {
+      for (const j of neighbours(i, w, w * h)) {
+        if (under[j] === HAIR) {
+          under[j] = under[i];
+          next.push(j);
+        }
+      }
+    }
+    edge = next;
+  }
+  return under;
+}
+
 // The parts, and the darker areas inside some of them, drawn as a soft
 // shadow wash. The hair, skin and shoes stay one flat colour.
-const PARTS = { hair: HAIR, skin: SKIN, hoodie: HOODIE, jacket: JACKET, pants: PANTS, shoe: SHOE };
+const PARTS = { hair: HAIR, skin: SKIN, hoodie: HOODIE, hem: HEM, jacket: JACKET, pants: PANTS, shoe: SHOE };
 const BANDS = {
   hoodie: { shade: (t) => t < 168 },
+  hem: { shade: (t) => t < 168 },
   jacket: { shade: (t) => t < 50 },
   pants: { shade: (t) => t < 34 },
 };
@@ -607,6 +631,15 @@ function traceFigure(im, name) {
     Math.round((BOTTOM - (bottom - (gy - 1) * cell) * scale) * 100) / 100,
   ];
 
+  // The hem sways on its own. Facing us, the hoodie shows from her neck down,
+  // so the hem is the band below the jacket; from behind, only that band shows.
+  let jacketBottom = 0;
+  for (let i = 0; i < w * h; i++) if (lab[i] === JACKET) jacketBottom = Math.max(jacketBottom, (i / w) | 0);
+  for (let i = 0; i < w * h; i++) {
+    if (lab[i] === HOODIE && (!hasFace || ((i / w) | 0) > jacketBottom)) lab[i] = HEM;
+  }
+  const under = underHair(lab, w, h);
+
   const broad = boxBlur(tone, w, h, 3 * f);
   const shapes = {};
   for (const [part, label] of Object.entries(PARTS)) {
@@ -621,7 +654,9 @@ function traceFigure(im, name) {
     if (!any) continue;
     const face = part === "skin";
     const cell = face ? 1 : f;
-    const entry = { fill: trace(mask, fig, cell, unitsFor(cell), { minArea: part === "hair" ? 20 : 1.5, eps: 0.5 }) };
+    const whole = mask.slice();
+    if (part !== "hair") for (let i = 0; i < w * h; i++) if (lab[i] === HAIR && under[i] === label) whole[i] = 1;
+    const entry = { fill: trace(whole, fig, cell, unitsFor(cell), { minArea: part === "hair" ? 20 : 1.5, eps: 0.5 }) };
 
     for (const [band, inBand] of Object.entries(BANDS[part] || {})) {
       const bandMask = new Uint8Array(w * h);

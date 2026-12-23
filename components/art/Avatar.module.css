@@ -1,5 +1,5 @@
 /* Swaying parts turn around their own top edge: the crown for the hair, the
-   waist for the hoodie. */
+   top of the band for the hem. */
 .sways {
   transform-box: fill-box;
   transform-origin: 50% 0;

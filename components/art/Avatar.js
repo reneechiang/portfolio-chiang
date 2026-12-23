@@ -1,3 +1,8 @@
+"use client";
+
+import { useEffect } from "react";
+import { animate } from "animejs";
+import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { Ink } from "./Sketch";
 import art from "./avatarArt";
 import styles from "./Avatar.module.css";
@@ -21,16 +26,17 @@ import styles from "./Avatar.module.css";
 // by drawing <Avatar /> inside its #avatar-spot group.
 //
 // Ids start with `id` (default "avatar"), so pass a different one when more
-// than one avatar is on a page. The standing poses give the hair and hoodie
-// ids (`${id}-hair`, `${id}-hem`) so they can sway later.
+// than one avatar is on a page. Standing, her hair and hoodie hem
+// (`${id}-hair`, `${id}-hem`) sway slowly, unless motion is turned off.
 
-// Back to front. The parts never overlap, so this only decides which side of
-// a shared edge its line sits on.
+// Back to front. Each part is traced whole, as if her hair were lifted off,
+// so the hair covers what lies under it and nothing opens up as it sways.
 const PARTS = [
   ["pants", "var(--avatar-pants)"],
   ["shoe", "var(--avatar-shoes)"],
   ["skin", "var(--avatar-skin)"],
   ["hoodie", "var(--avatar-hoodie)"],
+  ["hem", "var(--avatar-hoodie)"],
   ["jacket", "var(--avatar-jacket)"],
   ["hair", "var(--avatar-hair)"],
 ];
@@ -143,7 +149,7 @@ function Figure({ shapes, id, face }) {
         name={part}
         shapes={shapes[part]}
         color={color}
-        id={id && part === "hair" ? `${id}-hair` : id && part === "hoodie" ? `${id}-hem` : undefined}
+        id={id && (part === "hair" || part === "hem") ? `${id}-${part}` : undefined}
       >
         {face && part === "skin" && <Features />}
         {face && part === "hair" && <HeadLines />}
@@ -152,7 +158,33 @@ function Figure({ shapes, id, face }) {
   );
 }
 
+// A slow back-and-forth turn around the part's top edge. It starts halfway,
+// where the part is at rest, so nothing jumps when it begins.
+function sway(target, angle, duration) {
+  return animate(target, {
+    rotate: [-angle, angle],
+    duration,
+    ease: "inOutSine",
+    loop: true,
+    alternate: true,
+  }).seek(duration / 2);
+}
+
 export default function Avatar({ id = "avatar", pose = "back", frame = 1 }) {
+  const motion = useMotionAllowed();
+
+  useEffect(() => {
+    if (!motion || pose === "walk") return;
+    // different lengths, so hair and hem drift in and out of step
+    const hair = sway(`#${id}-hair`, 1.2, 3600);
+    const hem = sway(`#${id}-hem`, 1, 4300);
+    // revert puts both parts back at rest
+    return () => {
+      hair.revert();
+      hem.revert();
+    };
+  }, [motion, pose, id]);
+
   return (
     <g id={id} transform="scale(0.92) translate(-130 -580)">
       {pose === "walk" ? (
