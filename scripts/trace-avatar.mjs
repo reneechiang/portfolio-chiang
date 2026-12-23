@@ -551,9 +551,9 @@ const BANDS = {
   pants: { shade: (t) => t < 34 },
 };
 
-// Where Avatar.js draws her eyes and nose by hand, in avatar units: traced
-// lines inside this box are left out.
-const FEATURES = { x0: 108, y0: 115, x1: 155, y1: 135 };
+// Where Avatar.js draws her eyes, nose and jaw by hand, in avatar units:
+// traced lines inside this box are left out.
+const FEATURES = { x0: 108, y0: 115, x1: 155, y1: 160 };
 
 // Whether an encoded loop starts inside the hand-drawn features' box.
 function insideFeatures(loop) {

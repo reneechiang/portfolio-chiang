@@ -29,9 +29,9 @@ import styles from "./Avatar.module.css";
 const PARTS = [
   ["pants", "var(--avatar-pants)"],
   ["shoe", "var(--avatar-shoes)"],
+  ["skin", "var(--avatar-skin)"],
   ["hoodie", "var(--avatar-hoodie)"],
   ["jacket", "var(--avatar-jacket)"],
-  ["skin", "var(--avatar-skin)"],
   ["hair", "var(--avatar-hair)"],
 ];
 
@@ -73,9 +73,13 @@ function Part({ name, shapes, color, id, children }) {
         <path d={fill} fill={color} />
         {shapes.shade && <path d={toPath(shapes.shade)} className={styles.shade} />}
       </g>
-      <Ink>
-        <path d={fill} />
-      </Ink>
+      {/* Hair and hoodie surround her skin and are drawn over it, so their
+          outlines are its edge; a second line there would look doubled */}
+      {name !== "skin" && (
+        <Ink>
+          <path d={fill} />
+        </Ink>
+      )}
       {/* Her face is too small for the ink wobble, so its lines stay exact */}
       {shapes.lines && (
         <g filter={name === "skin" ? undefined : "url(#ink)"}>
@@ -111,6 +115,22 @@ function Features() {
         </g>
       ))}
       <path d="M144.6 129.2Q145.9 131.3 143.9 132.6" className={styles.faint} />
+      {/* Her jaw, from the edge of her face below her ear, round her chin to
+          her far cheek where the neck begins, so her face reads apart from
+          her neck */}
+      <path d="M104 132.5Q116 148 132 153.6Q139 154.8 144 150.2" />
+    </g>
+  );
+}
+
+// A few lines over her hair that show the round shape of her head: the
+// parting at her crown and strands curving away from it.
+function HeadLines() {
+  return (
+    <g className={`${styles.features} ${styles.hairLines}`}>
+      <path d="M121.5 76.5Q125.5 86 128.5 99" />
+      <path d="M118.5 78Q109 84 104.5 97" className={styles.faint} />
+      <path d="M125 77Q138 80 146.5 92" className={styles.faint} />
     </g>
   );
 }
@@ -126,6 +146,7 @@ function Figure({ shapes, id, face }) {
         id={id && part === "hair" ? `${id}-hair` : id && part === "hoodie" ? `${id}-hem` : undefined}
       >
         {face && part === "skin" && <Features />}
+        {face && part === "hair" && <HeadLines />}
       </Part>
     ) : null
   );

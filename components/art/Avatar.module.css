@@ -45,3 +45,8 @@
 .faint {
   opacity: 0.6;
 }
+
+/* Lines over her dark hair are lighter, so they show */
+.hairLines {
+  stroke: #6e7584;
+}
