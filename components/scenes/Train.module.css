@@ -1,15 +1,43 @@
+/* The card sits low on the screen, over the carriage floor, so the doors
+   and the route map display above them stay in view. */
 .page {
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: 15vh 1.25rem 4rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: calc(100vh - 4rem);
+  padding: 1.25rem 1.25rem 6vh;
 }
 
-.page h1 {
+/* The train interior fills the screen behind everything. z-index -1 keeps it
+   under the top bar and the card without giving them positions. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+}
+
+.card {
+  width: 100%;
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.5rem 2rem;
+  border: 1px solid var(--pencil);
+  border-radius: 12px;
+  background: var(--paper);
+}
+
+.card h1 {
   font-size: 2.25rem;
   text-align: center;
 }
 
 .intro {
-  margin: 0.5rem 0 3rem;
+  margin: 0.5rem 0 2rem;
   text-align: center;
+}
+
+@media print {
+  .backdrop {
+    display: none;
+  }
 }

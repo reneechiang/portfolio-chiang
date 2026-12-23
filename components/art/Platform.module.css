@@ -1,0 +1,86 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Raised studs of the tactile paving, drawn as a dashed line */
+.studs {
+  stroke: var(--pencil);
+  stroke-width: 4;
+  stroke-dasharray: 4 10;
+}
+
+.sign,
+.currentStop,
+.gap,
+.doorNumber,
+.small,
+.number,
+.board,
+.clock,
+.label,
+.screenNumber,
+.ticker {
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  fill: var(--ink);
+}
+
+.sign {
+  font-size: 34px;
+}
+
+.small {
+  font-size: 15px;
+  font-weight: 400;
+}
+
+/* The current stop's name, cream on its navy box */
+.currentStop {
+  font-size: 13px;
+  fill: var(--sign-cream);
+}
+
+.number {
+  font-size: 38px;
+  fill: var(--sign-cream);
+}
+
+.board {
+  font-size: 23px;
+}
+
+.screenNumber {
+  font-size: 15px;
+  fill: var(--sign-cream);
+}
+
+.ticker {
+  font-size: 17px;
+  font-weight: 400;
+  fill: var(--sign-cream);
+}
+
+.clock {
+  font-size: 20px;
+  fill: var(--sign-cream);
+}
+
+/* Cream lettering on the fire hose cabinet's red label band */
+.label {
+  font-size: 15px;
+  fill: var(--sign-cream);
+}
+
+/* Bold black lettering on the yellow mind-the-gap strip */
+.gap {
+  font-size: 20px;
+  fill: var(--sign-navy);
+}
+
+/* The door's number on its white label */
+.doorNumber {
+  font-size: 15px;
+  fill: var(--sign-navy);
+}
