@@ -376,7 +376,8 @@ function NextTrainScreen() {
   );
 }
 
-export default function Platform({ trainIn = false }) {
+// `avatar` is drawn standing at #avatar-spot (for example <Avatar />).
+export default function Platform({ trainIn = false, avatar = null }) {
   const signRef = useRef(null);
 
   // The destination's width depends on the font, so measure the sign and
@@ -600,9 +601,11 @@ export default function Platform({ trainIn = false }) {
       {/* Next-train screen hanging from the ceiling, nearest the camera */}
       <NextTrainScreen />
 
-      {/* Empty for now: the avatar stands here, by the queue lines, with
-          her feet at this point. */}
-      <g id="avatar-spot" transform="translate(620 1040)" />
+      {/* The avatar stands here, by the queue lines, with her feet at this
+          point. */}
+      <g id="avatar-spot" transform="translate(620 1040)">
+        {avatar}
+      </g>
     </svg>
   );
 }
