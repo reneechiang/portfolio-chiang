@@ -239,6 +239,10 @@ export const ui = {
   ride: {
     title: "The Wingyan Line",
   },
+  gate: {
+    // The Wingyan card's button label at the fare gate
+    card: "Tap your Wingyan card on the reader",
+  },
   train: {
     intro: "Choose a stop to ride there.",
   },

@@ -8,9 +8,11 @@ import styles from "./Gate.module.css";
 //
 // Parts that move later have ids: #gate-reader and #gate-reader-light (the
 // card reader for the middle gate, and the light above it that flashes),
-// #gate-paddle-left and #gate-paddle-right (they swing open), #gate-card-spot
-// (where the Wingyan card rests) and #gate-camera (everything, for walking
-// through the gate).
+// #gate-reader-glow (the soft green glow behind the reader that marks it as
+// the one to use), #gate-paddle-left and #gate-paddle-right (they swing
+// open) and
+// #gate-camera (everything, for walking through the gate). The Wingyan card
+// is not part of the art: the gate screen lays it on top as a button.
 
 // Where (x, y) on the front of the gates lands `depth` of the way to the
 // vanishing point's distance: 1 is the front, smaller is further away.
@@ -89,14 +91,17 @@ function Paddles({ left, right, ids = false }) {
 }
 
 // The face of a cabinet toward the viewer: the passenger display, the yellow
-// band, the card reader with its light, and the green arrow pointing into
-// the aisle on its left. `main` gives the middle gate's reader its ids.
+// band, the card reader with its light, and the entry panel. `main` is the
+// gate in front of the viewer: its reader gets the ids and a glow, and its
+// panel shows a green arrow into the aisle. The others show a red cross,
+// as closed gates do, so only one reader looks usable.
 function CabinetFront({ x, main = false }) {
   const x2 = x + cabinetWidth;
   // The arrow panel's arrow, pointing down and to the left
   const ax = x + 85;
   const ay = 812;
   const arrow = `M${ax + 22} ${ay - 30}L${ax - 12} ${ay + 4}M${ax - 18} ${ay - 18}V${ay + 10}H${ax + 10}`;
+  const cross = `M${ax - 22} ${ay - 32}L${ax + 22} ${ay + 12}M${ax + 22} ${ay - 32}L${ax - 22} ${ay + 12}`;
   return (
     <g>
       <rect x={x} y={front.top} width={cabinetWidth} height={front.bottom - front.top} fill="var(--paper)" />
@@ -107,6 +112,19 @@ function CabinetFront({ x, main = false }) {
         <rect x={x + 45} y={762} width={80} height={80} fill="var(--sign-navy)" />
         <rect x={x} y={982} width={cabinetWidth} height={18} fill="var(--pencil)" opacity="0.6" />
       </Wash>
+      {main && (
+        <rect
+          id="gate-reader-glow"
+          x={x + 8}
+          y={622}
+          width={154}
+          height={124}
+          rx="24"
+          fill="var(--gate-green)"
+          filter="url(#glow)"
+          opacity="0.4"
+        />
+      )}
       <g id={main ? "gate-reader" : undefined}>
         <rect
           id={main ? "gate-reader-light" : undefined}
@@ -128,7 +146,14 @@ function CabinetFront({ x, main = false }) {
           <path d={`M${x + 92} 682Q${x + 98} 691 ${x + 92} 700M${x + 100} 676Q${x + 109} 691 ${x + 100} 706M${x + 108} 670Q${x + 120} 691 ${x + 108} 712`} />
         </Ink>
       </g>
-      <path d={arrow} fill="none" stroke="var(--gate-green)" strokeWidth="9" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={main ? arrow : cross}
+        fill="none"
+        stroke={main ? "var(--gate-green)" : "var(--line-red)"}
+        strokeWidth="9"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       <Ink>
         <rect x={x} y={front.top} width={cabinetWidth} height={front.bottom - front.top} />
         <rect x={x + 45} y={574} width={80} height={32} />
@@ -143,7 +168,7 @@ function CabinetFront({ x, main = false }) {
   );
 }
 
-export default function Gate({ card = null }) {
+export default function Gate() {
   return (
     <svg
       viewBox="0 0 1920 1080"
@@ -183,11 +208,6 @@ export default function Gate({ card = null }) {
         {cabinets.map((x) => (
           <CabinetFront key={x} x={x} main={x === 1150} />
         ))}
-
-        {/* The card rests at an angle, at about the size it would be in a hand */}
-        <g id="gate-card-spot" transform="translate(1600 900) rotate(-8) scale(0.6)">
-          {card}
-        </g>
       </g>
     </svg>
   );

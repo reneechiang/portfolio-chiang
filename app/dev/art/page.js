@@ -1,8 +1,8 @@
 import { notFound } from "next/navigation";
 import Avatar from "@/components/art/Avatar";
-import Gate from "@/components/art/Gate";
 import TrainInterior from "@/components/art/TrainInterior";
 import WingyanCard from "@/components/art/WingyanCard";
+import GatePreview from "./GatePreview";
 import PlatformPreview from "./PlatformPreview";
 import styles from "./page.module.css";
 
@@ -149,9 +149,7 @@ export default function ArtPreview() {
       </div>
 
       <h2>Fare gate</h2>
-      <div className={styles.scene}>
-        <Gate card={<WingyanCard />} />
-      </div>
+      <GatePreview />
 
       <h2>Platform</h2>
       <PlatformPreview />

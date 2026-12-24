@@ -79,6 +79,12 @@ export default function SketchDefs() {
         >
           <feGaussianBlur stdDeviation="1.5" />
         </filter>
+
+        {/* Glow: a wide blur for the few lit things, like the gate reader.
+            The region is twice the shape's size so the blur isn't cut off. */}
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="12" />
+        </filter>
       </defs>
     </svg>
   );
