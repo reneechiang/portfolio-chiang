@@ -41,6 +41,33 @@ export default function SketchDefs() {
           />
         </filter>
 
+        {/* Fine ink: the same wobble at half strength, for small things
+            drawn close up (like the Wingyan card), where the full wobble
+            would make their outlines lumpy. */}
+        <filter
+          id="ink-fine"
+          filterUnits="userSpaceOnUse"
+          x="-30%"
+          y="-5%"
+          width="160%"
+          height="110%"
+        >
+          <feTurbulence
+            type="fractalNoise"
+            baseFrequency="0.01"
+            numOctaves="2"
+            seed="7"
+            result="noise"
+          />
+          <feDisplacementMap
+            in="SourceGraphic"
+            in2="noise"
+            scale="1.5"
+            xChannelSelector="R"
+            yChannelSelector="G"
+          />
+        </filter>
+
         {/* Wash: softens the edges of flat fills, like watercolour. */}
         <filter
           id="wash"
