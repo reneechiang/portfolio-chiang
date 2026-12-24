@@ -3,6 +3,7 @@ import { animate, createDraggable, createTimeline, utils } from "animejs";
 import GateArt from "@/components/art/Gate";
 import WingyanCard from "@/components/art/WingyanCard";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
+import { unlockSound, useSound } from "@/hooks/useSound";
 import { ui } from "@/content/content";
 import styles from "./Gate.module.css";
 
@@ -16,6 +17,9 @@ function offsetToReader(draggable, card, reader) {
     y: draggable.y + (to.top + to.height / 2) - (from.top + from.height / 2),
   };
 }
+
+// Seconds after the tap that the paddles start to swing, for their sound too
+const PADDLES_AT = 0.45;
 
 // After the card taps the reader: the reader's light flashes twice, the
 // paddles swing open around their hinges, and the view walks forward
@@ -39,7 +43,7 @@ function playGateOpen(stage, motion, onPassed) {
   const lit = { to: 1, duration: 120 };
   return createTimeline({ onComplete: onPassed })
     .add(light, { opacity: [flash, lit, flash, lit] })
-    .add(paddles, { ...open, duration: 700, ease: "outCubic" }, 450)
+    .add(paddles, { ...open, duration: 700, ease: "outCubic" }, PADDLES_AT * 1000)
     .add(stage, { scale: 2.6, duration: 1500, ease: "inQuad" }, 1000)
     .add(stage, { opacity: 0, duration: 600, ease: "linear" }, 1900);
 }
@@ -62,10 +66,14 @@ export default function Gate({ onPassed }) {
   // Kept in a ref so the effect doesn't restart when onPassed changes
   const onPassedRef = useRef(onPassed);
   const motion = useMotionAllowed();
+  const { play } = useSound();
+  // The same for play, which changes when the volume does
+  const playRef = useRef(play);
 
   useEffect(() => {
     onPassedRef.current = onPassed;
-  }, [onPassed]);
+    playRef.current = play;
+  });
 
   // Dragging always works: it is the visitor moving the card themselves.
   // With motion off, the card jumps instead of gliding, and the glow and
@@ -140,6 +148,8 @@ export default function Gate({ onPassed }) {
     const draggable = createDraggable(card, {
       container: stageRef.current,
       onGrab: (self) => {
+        // Pressing the card is the visitor's first touch, which lets sound start
+        unlockSound();
         grabbedAt = [self.x, self.y];
         stopNudging();
       },
@@ -147,6 +157,8 @@ export default function Gate({ onPassed }) {
         highlight(overlaps(card.getBoundingClientRect(), reader.getBoundingClientRect()));
       },
       onRelease: (self) => {
+        // Some phones only allow sound on lifting the finger, so unlock again
+        unlockSound();
         const moved = Math.hypot(self.x - grabbedAt[0], self.y - grabbedAt[1]) > 8;
         self.stop();
         // A press that barely moves the card is a tap on it (touch screens send no
@@ -181,6 +193,8 @@ export default function Gate({ onPassed }) {
         ease: "outQuad",
         onComplete: () => {
           highlight(true);
+          playRef.current("beep");
+          playRef.current("swoosh", PADDLES_AT);
           opening = playGateOpen(stageRef.current, motion, () => onPassedRef.current?.());
           animate(draggable, { x: 0, y: 0, delay: 300, duration: 600 * speed, ease: "inOutQuad" });
         },
@@ -203,7 +217,10 @@ export default function Gate({ onPassed }) {
   function handleClick(event) {
     // Pointer presses are handled by the draggable's onRelease; a click with
     // detail 0 comes from the keyboard (Enter or Space)
-    if (event.detail === 0) glideRef.current?.();
+    if (event.detail === 0) {
+      unlockSound();
+      glideRef.current?.();
+    }
   }
 
   return (
