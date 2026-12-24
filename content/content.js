@@ -182,6 +182,30 @@ export const art = {
     // Car 1, door 3: the label on the screen door
     doorNumber: "1-3",
   },
+  gate: {
+    // The hanging sign above the fare gates
+    sign: "Wingyan Line",
+    exit: "Exit",
+    exitLetter: "A",
+    // Plain shop signs in the concourse, in title case like real signage:
+    // what each one sells, no brands
+    shops: {
+      bank: "Bank",
+      bakery: "Bakery",
+      cafe: "Sandwiches & Coffee",
+      store: "Convenience Store",
+      pharmacy: "Health & Beauty",
+    },
+    storeBadge: "24",
+    stationMap: "Station Map",
+    systemMap: "System Map",
+    addValue: "Add Value",
+    tickets: "Tickets",
+  },
+  // The Wingyan card, Renee's own transit card
+  card: {
+    name: "Wingyan Line",
+  },
   train: {
     // The decal across the top of each door leaf
     mindTheGap: "Please mind the gap",
@@ -214,6 +238,11 @@ export const ui = {
   },
   ride: {
     title: "The Wingyan Line",
+  },
+  gate: {
+    // The Wingyan card's button label at the fare gate
+    card: "Tap your Wingyan card on the reader",
+    skip: "Skip intro",
   },
   train: {
     intro: "Choose a stop to ride there.",

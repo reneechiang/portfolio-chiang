@@ -27,9 +27,12 @@
   --tile-skills: #ddbe7e;
   --tile-resume: #c3b6cc;
   --tile-contact: #8ec3bd;
-  /* Art only: the starting stop's wall and the platform queue lines */
+  /* Art only: the starting stop's wall, the platform queue lines, the
+     fare gates' green arrows and reader light, and the terrazzo floor */
   --tile-wingyan: #dccbb3;
   --queue-orange: #d9925b;
+  --gate-green: #6fae84;
+  --terrazzo: #e6cdb8;
 }
 
 /* Screen only, so printed pages always use the day colours */
@@ -56,6 +59,8 @@
     --tile-contact: #2f5a57;
     --tile-wingyan: #4a4237;
     --queue-orange: #b5784a;
+    --gate-green: #7fcf98;
+    --terrazzo: #3b3433;
   }
 }
 

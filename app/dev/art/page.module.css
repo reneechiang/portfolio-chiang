@@ -80,3 +80,9 @@
   height: 16rem;
   border: 1px dashed var(--pencil);
 }
+
+.card {
+  display: block;
+  width: 22rem;
+  border: 1px dashed var(--pencil);
+}

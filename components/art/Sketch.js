@@ -15,9 +15,10 @@ export function Wash({ children }) {
   );
 }
 
-export function Ink({ children, className = "" }) {
+// `fine` uses a gentler wobble, for small things drawn close up.
+export function Ink({ children, className = "", fine = false }) {
   return (
-    <g filter="url(#ink)" className={`${styles.ink} ${className}`}>
+    <g filter={fine ? "url(#ink-fine)" : "url(#ink)"} className={`${styles.ink} ${className}`}>
       {children}
     </g>
   );

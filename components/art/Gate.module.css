@@ -1,0 +1,106 @@
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Lettering on the signs, shops and machines */
+.sign,
+.lineNumber,
+.exitLarge,
+.exitLetterLarge,
+.shopName,
+.badge,
+.boardTitle,
+.boardStop,
+.machineLabel {
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  fill: var(--sign-cream);
+}
+
+/* The line's name on the hanging sign */
+.sign {
+  font-size: 40px;
+}
+
+/* The platform number in its blue circle, as on the platform sign */
+.lineNumber {
+  font-size: 38px;
+}
+
+.exitLarge {
+  font-size: 26px;
+}
+
+.exitLetterLarge {
+  font-size: 34px;
+  fill: var(--sign-navy);
+}
+
+.shopName {
+  font-size: 22px;
+}
+
+/* The "24" on the convenience store's round sign */
+.badge {
+  font-size: 20px;
+}
+
+/* Headers on the map boards and machines */
+.boardTitle,
+.machineLabel {
+  font-size: 13px;
+}
+
+/* Station names on the route board, in ink on the white board */
+.boardStop {
+  font-size: 12px;
+  font-weight: 400;
+  fill: var(--ink);
+}
+
+/* The paddles swing around their hinges, on the cabinet sides */
+.hingeLeft,
+.hingeRight {
+  transform-box: fill-box;
+}
+
+.hingeLeft {
+  transform-origin: 0 50%;
+}
+
+.hingeRight {
+  transform-origin: 100% 50%;
+}
+
+/* Steady lines for the shops' shelves, counters and goods: too small for
+   the ink wobble. Each shape sets its own fill. */
+.fitting,
+.product {
+  stroke: var(--ink);
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.fitting {
+  stroke-width: 1.4;
+}
+
+.product {
+  stroke-width: 0.9;
+}
+
+/* The two copies of the shelf goods (Goods in Concourse.js). The wash copy
+   keeps only the colours; the ink copy keeps only the outlines. */
+.goodsWash .product {
+  stroke: none;
+}
+
+.goodsInk .product {
+  fill: none;
+}
+
+.goodsInk :is(path, rect, circle):not(.product) {
+  display: none;
+}

@@ -45,7 +45,7 @@ const preferencesScript = `(function () {
     theme = matchMedia("(prefers-color-scheme: dark)").matches ? "night" : "day";
   }
   document.documentElement.dataset.theme = theme;
-  document.documentElement.dataset.view = recruiter === "off" ? "ride" : "recruiter";
+  document.documentElement.dataset.view = recruiter === "on" ? "recruiter" : "ride";
 })()`;
 
 export default function RootLayout({ children }) {

@@ -2,6 +2,7 @@
 
 import { useLayoutEffect, useRef } from "react";
 import { art, stations } from "@/content/content";
+import { TrainIcon } from "./Pictograms";
 import { Ink, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./Platform.module.css";
 
@@ -315,21 +316,6 @@ function GapSign({ x }) {
   );
 }
 
-// A plain train-front pictogram for the platform sign: body, windscreen,
-// red stripe with headlights, and rails running out underneath.
-function TrainIcon({ x, y }) {
-  return (
-    <g>
-      <rect x={x} y={y} width="44" height="48" rx="12" fill="var(--paper)" />
-      <rect x={x + 6} y={y + 8} width="32" height="14" rx="3" fill="var(--sky)" />
-      <rect x={x + 2} y={y + 28} width="40" height="6" fill="var(--line-red)" stroke="none" />
-      <circle cx={x + 10} cy={y + 40} r="2.5" />
-      <circle cx={x + 34} cy={y + 40} r="2.5" />
-      <path d={`M${x + 10} ${y + 50}L${x + 3} ${y + 60}M${x + 34} ${y + 50}L${x + 41} ${y + 60}`} />
-    </g>
-  );
-}
-
 // The classic hanging platform screen: a blue header with the weather and
 // the clock, the next trains on alternating bands, and a message bar.
 function NextTrainScreen() {
@@ -576,8 +562,8 @@ export default function Platform({ trainIn = false, avatar = null }) {
       {/* Platform number, arrow and destination, centred on their panel
           (above the red band along its bottom edge) */}
       <g ref={signRef} transform={`translate(${signShift} 0)`}>
+        <TrainIcon x={762} y={212} />
         <Ink>
-          <TrainIcon x={762} y={212} />
           <circle cx="860" cy="242" r="34" fill="var(--gate-blue)" />
           <path d="M916 242H966M952 230L966 242L952 254" />
         </Ink>

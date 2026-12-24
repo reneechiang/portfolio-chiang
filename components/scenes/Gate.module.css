@@ -1,0 +1,76 @@
+/* Fills its parent and crops the scene to cover it, like the art's own
+   "slice". The stage inside is always 16:9, so the card button can be placed
+   in the scene's own 1920 by 1080 units, as percentages. */
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+  /* Walking through the gate zooms in on the gap between the paddles. The
+     browser keeps the stage as one picture and scales that, instead of
+     redrawing the whole sketched scene on every frame. */
+  transform-origin: 50% 70%;
+  will-change: transform;
+}
+
+/* Centred on (1600, 900), at 0.6 of the card's size (its drawing is 440 by
+   282 with the margin round the card), tilted as if resting. Anime.js moves it with transform, so the centring and tilt use
+   the separate translate and rotate properties. */
+.card {
+  position: absolute;
+  left: calc(1600 / 1920 * 100%);
+  top: calc(900 / 1080 * 100%);
+  width: calc(440 * 0.6 / 1920 * 100%);
+  aspect-ratio: 440 / 282;
+  translate: -50% -50%;
+  rotate: -8deg;
+  padding: 0;
+  border: none;
+  border-radius: 6%;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+
+.card svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* Over the reader: the card glows green, like the reader beneath it */
+.over {
+  filter: drop-shadow(0 0 14px var(--gate-green));
+}
+
+/* Bottom left, where the stations' "Back to train" sits, styled like the
+   platform signs */
+.skip {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--sign-navy);
+  color: var(--sign-cream);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}

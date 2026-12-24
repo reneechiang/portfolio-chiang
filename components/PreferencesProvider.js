@@ -40,6 +40,7 @@ export default function PreferencesProvider({ children }) {
   const [savedTheme, setTheme] = useStoredValue("theme");
   const [savedRecruiter, setSavedRecruiter] = useStoredValue("recruiter");
   const [savedSound, setSavedSound] = useStoredValue("sound");
+  const [savedHasRidden, setSavedHasRidden] = useStoredValue("hasRidden");
   // null on the server, where the visitor's system setting is unknown
   const systemTheme = useSyncExternalStore(
     subscribeToSystemTheme,
@@ -49,8 +50,10 @@ export default function PreferencesProvider({ children }) {
 
   const hasSavedTheme = savedTheme === "day" || savedTheme === "night";
   const theme = hasSavedTheme ? savedTheme : systemTheme;
-  // Recruiter view is the default until the ride is built.
-  const recruiter = savedRecruiter !== "off";
+  // New visitors start in the ride; recruiter view is a choice they make.
+  const recruiter = savedRecruiter === "on";
+  // Whether this visitor has been through the fare gate before
+  const hasRidden = savedHasRidden === "yes";
 
   // CSS reads these attributes. A script in layout.js sets them before the
   // first paint; this keeps them up to date afterwards.
@@ -65,6 +68,8 @@ export default function PreferencesProvider({ children }) {
     setTheme,
     recruiter,
     setRecruiter: (on) => setSavedRecruiter(on ? "on" : "off"),
+    hasRidden,
+    setHasRidden: (ridden) => setSavedHasRidden(ridden ? "yes" : "no"),
     sound: parseSound(savedSound),
     setSound: (sound) => setSavedSound(JSON.stringify(sound)),
   };
