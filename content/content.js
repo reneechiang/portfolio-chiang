@@ -181,6 +181,8 @@ export const art = {
     fireHose: "Fire hose",
     // Car 1, door 3: the label on the screen door
     doorNumber: "1-3",
+    // Painted on the side of each train car
+    carNumbers: ["1101", "1102"],
   },
   gate: {
     // The hanging sign above the fare gates

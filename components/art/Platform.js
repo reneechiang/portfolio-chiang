@@ -3,6 +3,7 @@
 import { useLayoutEffect, useRef } from "react";
 import { art, stations } from "@/content/content";
 import { TrainIcon } from "./Pictograms";
+import Train, { trainStart } from "./Train";
 import { Ink, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./Platform.module.css";
 
@@ -10,10 +11,10 @@ import styles from "./Platform.module.css";
 // screen doors with the track wall (or the train) behind them, and the floor
 // markings in front. Drawn on a 1920 × 1080 canvas.
 //
-// Parts that move later have ids: #train (slides in), #train-doors and
-// #screen-doors (open together), #next-train-board (the hanging screen,
-// which counts down and shows the time) and #avatar-spot (where the avatar
-// stands).
+// Parts that move later have ids: #train (slides in; drawn in Train.js),
+// #train-doors and #screen-doors (open together), #next-train-board (the
+// hanging screen, which counts down and shows the time) and #avatar-spot
+// (where the avatar stands).
 
 const text = art.platform;
 const terminus = stations.at(-1).name;
@@ -215,28 +216,6 @@ function GlassNotice({ x }) {
   );
 }
 
-// One leaf of the train's own door, with a window and a yellow warning
-// stripe along its outer edge.
-function TrainDoorLeaf({ id, x, stripeX }) {
-  let hatch = "";
-  for (let y = 350; y < 780; y += 18) hatch += `M${stripeX} ${y + 10}L${stripeX + 12} ${y}`;
-  return (
-    <g id={id}>
-      <rect x={x} y={330} width={160} height={460} fill="var(--paper)" />
-      <Wash>
-        <rect x={x} y={330} width={160} height={460} fill="var(--pencil)" opacity="0.12" />
-        <rect x={x + 32} y={392} width={96} height={170} rx="10" fill="var(--sky)" opacity="0.45" />
-        <rect x={stripeX} y={340} width={12} height={440} fill="var(--platform-yellow)" opacity="0.8" />
-      </Wash>
-      <Ink>
-        <rect x={x} y={330} width={160} height={460} />
-        <rect x={x + 32} y={392} width={96} height={170} rx="10" />
-        <path d={hatch} />
-      </Ink>
-    </g>
-  );
-}
-
 // The middle of the platform sign's panel, and a first guess at the shift
 // that centres the sign there, used until the browser can measure it.
 const signCenter = 960;
@@ -406,28 +385,8 @@ export default function Platform({ trainIn = false, avatar = null }) {
       </g>
 
       {/* The train. Out of sight to the right until it arrives. */}
-      <g id="train" transform={trainIn ? undefined : "translate(2100 0)"}>
-        <rect x="-40" y="305" width="2000" height="485" fill="var(--paper)" />
-        <Wash>
-          <rect x="-40" y="305" width="2000" height="485" fill="var(--pencil)" opacity="0.12" />
-          {[260, 500, 1220, 1460].map((x) => (
-            <rect key={x} x={x} y="392" width="200" height="150" rx="14" fill="var(--sky)" opacity="0.45" />
-          ))}
-          <rect x="-40" y="600" width="2000" height="22" fill="var(--line-red)" opacity="0.7" />
-        </Wash>
-        <Ink>
-          {[260, 500, 1220, 1460].map((x) => (
-            <rect key={x} x={x} y="392" width="200" height="150" rx="14" />
-          ))}
-          <line x1="-40" y1="600" x2="1960" y2="600" />
-          <line x1="-40" y1="622" x2="1960" y2="622" />
-          <line x1="140" y1="305" x2="140" y2="790" className={far} />
-          <line x1="1780" y1="305" x2="1780" y2="790" className={far} />
-        </Ink>
-        <g id="train-doors">
-          <TrainDoorLeaf id="train-door-left" x={800} stripeX={804} />
-          <TrainDoorLeaf id="train-door-right" x={960} stripeX={1104} />
-        </g>
+      <g id="train" transform={trainIn ? undefined : `translate(${trainStart} 0)`}>
+        <Train />
       </g>
 
       {/* Solid parts that hide the wall and train behind them. */}
