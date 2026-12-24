@@ -16,6 +16,15 @@ const trainLayer = { left: 0, width: 5120 };
 // moving the layer with a CSS transform
 const alongLayer = (units) => `${(units / trainLayer.width) * 100}%`;
 
+// Where the avatar stands (her feet), where she reaches the doorway, and
+// where she is once she's stepped inside, smaller as she gets further from
+// the camera
+const standing = { x: 620, y: 1040 };
+const doorway = { x: 960, y: 806, scale: 0.72 };
+const aboard = { x: 960, y: 776, scale: 0.64 };
+// Her layer: a box round her, in scene units, with her feet at (0, 0)
+const avatarBox = { left: -140, top: -550, width: 280, height: 560 };
+
 // CSS for a box placed at (x, y) with size (width, height) in scene units,
 // inside a parent that is `outerWidth` by 1080 units
 function placed({ x, y, width, height }, outerWidth) {
@@ -47,9 +56,12 @@ function LeafLayer({ id, style, size, children }) {
 //    a crawl, and rocks back a touch as it stops.
 // 3. The light above the door blinks twice, then the screen doors and the
 //    train doors slide open together.
+// 4. The avatar walks to the doorway, getting smaller as she goes, and fades
+//    as she steps inside. Then `onBoarded` is called.
 // With motion off, the board shows the last word and the train is already
-// in with its doors open. Returns the timeline, or null.
-function playArrival(stage, train, words, motion) {
+// in with its doors open, and the avatar waits. Returns the timeline, or
+// null.
+function playArrival({ stage, train, avatar, words, motion, onBoarded }) {
   const last = words.length - 1;
   const light = stage.querySelector("#door-light");
   // Each leaf and which way it slides open, by its own width
@@ -72,7 +84,7 @@ function playArrival(stage, train, words, motion) {
 
   const tick = 800;
   const flip = { duration: 350, ease: "outCubic", delay: stagger(35) };
-  const timeline = createTimeline();
+  const timeline = createTimeline({ onComplete: onBoarded });
   for (let i = 1; i <= last; i++) {
     timeline
       .add(words[i - 1].chars, { y: "-100%", ...flip }, i * tick)
@@ -94,16 +106,66 @@ function playArrival(stage, train, words, motion) {
   leaves.forEach(([leaf, open]) => {
     timeline.add(leaf, { x: ["0%", open], duration: 1100, ease: "inOutSine" }, stopped + 1000);
   });
+
+  walkAboard(timeline, avatar, stopped + 1700);
   return timeline;
+}
+
+// Adds the avatar's walk to the doorway to `timeline`, starting at `start`.
+// She swaps her standing pose for the walking one, steps through its six
+// frames about eight times a second while her layer moves and shrinks, and
+// fades as she steps in.
+function walkAboard(timeline, avatar, start) {
+  const toDoor = 1800;
+  const stepIn = 500;
+  const walk = toDoor + stepIn;
+  // A point as her layer's offset from where she stands, in percentages of
+  // the layer, which is one box in scene units
+  const offset = (point) => ({
+    x: `${((point.x - standing.x) / avatarBox.width) * 100}%`,
+    y: `${((point.y - standing.y) / avatarBox.height) * 100}%`,
+  });
+  const standingPose = avatar.querySelector("#platform-avatar");
+  const frames = [...avatar.querySelectorAll("[id^='platform-walker-walk-']")];
+  const show = (el, shown) => el.setAttribute("display", shown ? "inline" : "none");
+  const step = { count: 0 };
+
+  timeline
+    .call(() => {
+      show(standingPose, false);
+      show(avatar.querySelector("#platform-walking"), true);
+    }, start)
+    .add(
+      step,
+      {
+        count: walk / 125,
+        duration: walk,
+        ease: "linear",
+        onUpdate: () => {
+          const frame = Math.floor(step.count) % frames.length;
+          frames.forEach((el, i) => show(el, i === frame));
+        },
+      },
+      start,
+    )
+    .add(avatar, { ...offset(doorway), scale: doorway.scale, duration: toDoor, ease: "inSine" }, start)
+    .add(avatar, { ...offset(aboard), scale: aboard.scale, duration: stepIn, ease: "outSine" }, start + toDoor)
+    .add(avatar, { opacity: 0, duration: stepIn, ease: "linear" }, start + toDoor);
 }
 
 // The platform: the avatar waits at the screen doors while the next-train
 // board counts down to the train. The board's clock shows the visitor's own
 // time.
-export default function Platform() {
+export default function Platform({ onBoarded }) {
   const stageRef = useRef(null);
   const trainRef = useRef(null);
+  const avatarRef = useRef(null);
   const motion = useMotionAllowed();
+  // Kept in a ref so a new callback doesn't restart the arrival
+  const onBoardedRef = useRef(onBoarded);
+  useEffect(() => {
+    onBoardedRef.current = onBoarded;
+  });
 
   useEffect(() => {
     const stage = stageRef.current;
@@ -124,7 +186,14 @@ export default function Platform() {
     const words = [...stage.querySelectorAll(`.${styles.word}`)].map((word) =>
       splitText(word, { chars: { wrap: "clip" }, accessible: false }),
     );
-    const arrival = playArrival(stage, trainRef.current, words, motion);
+    const arrival = playArrival({
+      stage,
+      train: trainRef.current,
+      avatar: avatarRef.current,
+      words,
+      motion,
+      onBoarded: () => onBoardedRef.current?.(),
+    });
 
     return () => {
       clearInterval(clockTimer);
@@ -176,7 +245,25 @@ export default function Platform() {
           </LeafLayer>
         ))}
         <div className={styles.layer}>
-          <PlatformArt layer="front" liveBoard avatar={<Avatar id="platform-avatar" />} />
+          <PlatformArt layer="front" liveBoard />
+        </div>
+        {/* The avatar on her own layer, standing, with her walking pose
+            hidden until she boards */}
+        <div
+          ref={avatarRef}
+          className={styles.avatar}
+          style={placed({ ...avatarBox, x: standing.x + avatarBox.left, y: standing.y + avatarBox.top }, 1920)}
+        >
+          <svg
+            viewBox={`${avatarBox.left} ${avatarBox.top} ${avatarBox.width} ${avatarBox.height}`}
+            aria-hidden="true"
+            focusable="false"
+          >
+            <Avatar id="platform-avatar" />
+            <g id="platform-walking" display="none">
+              <Avatar id="platform-walker" pose="walk" />
+            </g>
+          </svg>
         </div>
         <div className={styles.due} aria-hidden="true">
           {countdown.map((word) => (

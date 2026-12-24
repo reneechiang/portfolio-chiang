@@ -91,3 +91,18 @@
   height: 100%;
   overflow: visible;
 }
+
+/* The avatar's layer. She shrinks toward her feet, near its bottom middle,
+   as she walks away. */
+.avatar {
+  position: absolute;
+  will-change: transform, opacity;
+  transform-origin: 50% calc(550 / 560 * 100%);
+}
+
+.avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
