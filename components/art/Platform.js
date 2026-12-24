@@ -296,8 +296,10 @@ function GapSign({ x }) {
 }
 
 // The classic hanging platform screen: a blue header with the weather and
-// the clock, the next trains on alternating bands, and a message bar.
-function NextTrainScreen() {
+// the clock, the next trains on alternating bands, and a message bar. With
+// `liveBoard`, the first train's time is left out so the platform scene can
+// lay its countdown over that spot.
+function NextTrainScreen({ liveBoard }) {
   const rows = [56, 96];
   return (
     <g id="next-train-board">
@@ -315,7 +317,7 @@ function NextTrainScreen() {
         <circle cx="1332" cy="38" r="6" stroke="var(--platform-yellow)" />
         <path d="M1328 48H1348A5 5 0 0 0 1344 40A6 6 0 0 0 1333 43A3 3 0 0 0 1328 48Z" fill="var(--paper)" stroke="var(--sign-cream)" />
         {rows.map((y) => (
-          <circle key={y} cx="1590" cy={y + 20} r="11" fill="var(--gate-blue)" />
+          <circle key={y} cx="1552" cy={y + 20} r="11" fill="var(--gate-blue)" />
         ))}
       </Ink>
       {text.nextTrains.map((due, i) => (
@@ -323,12 +325,14 @@ function NextTrainScreen() {
           <text x="1326" y={rows[i] + 28} className={styles.board}>
             {terminus}
           </text>
-          <text x="1590" y={rows[i] + 25} textAnchor="middle" className={styles.screenNumber}>
+          <text x="1552" y={rows[i] + 25} textAnchor="middle" className={styles.screenNumber}>
             {text.platformNumber}
           </text>
-          <text x="1676" y={rows[i] + 28} textAnchor="end" className={styles.board}>
-            {due}
-          </text>
+          {!(liveBoard && i === 0) && (
+            <text x="1676" y={rows[i] + 28} textAnchor="end" className={styles.board}>
+              {due}
+            </text>
+          )}
         </g>
       ))}
       <text id="board-clock" x="1676" y="48" textAnchor="end" className={styles.clock}>
@@ -342,7 +346,7 @@ function NextTrainScreen() {
 }
 
 // `avatar` is drawn standing at #avatar-spot (for example <Avatar />).
-export default function Platform({ trainIn = false, avatar = null }) {
+export default function Platform({ trainIn = false, avatar = null, liveBoard = false }) {
   const signRef = useRef(null);
 
   // The destination's width depends on the font, so measure the sign and
@@ -544,7 +548,7 @@ export default function Platform({ trainIn = false, avatar = null }) {
       </g>
 
       {/* Next-train screen hanging from the ceiling, nearest the camera */}
-      <NextTrainScreen />
+      <NextTrainScreen liveBoard={liveBoard} />
 
       {/* The avatar stands here, by the queue lines, with her feet at this
           point. */}

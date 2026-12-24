@@ -1,0 +1,44 @@
+/* Fills its parent and crops the scene to cover it, like the gate screen.
+   The stage is always 16:9, so the board's live text can be placed in the
+   scene's own 1920 by 1080 units, as percentages, and sized in cqw (100cqw
+   is the stage's width). */
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+  container-type: inline-size;
+}
+
+/* The first train's time on the next-train board, right-aligned at
+   x = 1676 in the board's top row, in the board's lettering */
+.due {
+  position: absolute;
+  right: calc(244 / 1920 * 100%);
+  top: calc(60 / 1080 * 100%);
+  width: calc(140 / 1920 * 100%);
+  height: calc(32 / 1080 * 100%);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: calc(23 / 1920 * 100cqw);
+  line-height: calc(32 / 1920 * 100cqw);
+  color: var(--ink);
+}
+
+/* Every word of the countdown sits in the same spot; only one shows */
+.word {
+  position: absolute;
+  right: 0;
+  top: 0;
+  white-space: nowrap;
+}

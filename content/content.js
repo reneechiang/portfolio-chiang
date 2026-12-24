@@ -175,6 +175,8 @@ export const art = {
     // Followed by the last station's name: "to Contact".
     towards: "to",
     nextTrains: ["3 min", "8 min"],
+    // The first train's time ticking down as the visitor waits
+    countdown: ["3 min", "2 min", "1 min", "Arriving"],
     // Shown until the board shows the visitor's local time.
     clockPlaceholder: "--:--",
     mindTheGap: "Please mind the gap",
