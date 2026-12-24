@@ -56,9 +56,10 @@ function overlaps(a, b) {
 // right as a real button. Drag the card onto the reader, or click or tap it
 // (or press Enter or Space) and it glides there itself. Once it touches the
 // reader the gate opens and the view walks through, then onPassed is called.
+// With onSkip, a "Skip intro" button lets the visitor go straight past.
 // The middle gate's reader glows, and the card nudges toward it when left
 // alone, to show where it goes.
-export default function Gate({ onPassed }) {
+export default function Gate({ onPassed, onSkip }) {
   const stageRef = useRef(null);
   const cardRef = useRef(null);
   // Set by the effect below, so a keyboard press can start the same glide
@@ -240,6 +241,11 @@ export default function Gate({ onPassed }) {
           </svg>
         </button>
       </div>
+      {onSkip && (
+        <button type="button" className={styles.skip} onClick={onSkip}>
+          {ui.gate.skip}
+        </button>
+      )}
     </div>
   );
 }

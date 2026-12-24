@@ -57,3 +57,20 @@
 .over {
   filter: drop-shadow(0 0 14px var(--gate-green));
 }
+
+/* Bottom left, where the stations' "Back to train" sits, styled like the
+   platform signs */
+.skip {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--sign-navy);
+  color: var(--sign-cream);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}

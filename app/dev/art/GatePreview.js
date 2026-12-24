@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Gate from "@/components/scenes/Gate";
+import { useHasRidden } from "@/hooks/useHasRidden";
 import styles from "./page.module.css";
 
 // The working fare gate. Passing through counts once; "Reset" puts a fresh
@@ -9,6 +11,14 @@ import styles from "./page.module.css";
 export default function GatePreview() {
   const [passes, setPasses] = useState(0);
   const [round, setRound] = useState(0);
+  const { setHasRidden } = useHasRidden();
+  const router = useRouter();
+
+  // Forgets that the gate was passed, so the home page starts there again
+  function replay() {
+    setHasRidden(false);
+    router.push("/");
+  }
 
   return (
     <>
@@ -16,6 +26,9 @@ export default function GatePreview() {
         Drag the card onto the reader, or click it. Passed through: {passes}{" "}
         <button type="button" onClick={() => setRound((count) => count + 1)}>
           Reset
+        </button>{" "}
+        <button type="button" onClick={replay}>
+          Replay the gate on the home page
         </button>
       </p>
       <div className={styles.scene}>

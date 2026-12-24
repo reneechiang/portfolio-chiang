@@ -242,6 +242,7 @@ export const ui = {
   gate: {
     // The Wingyan card's button label at the fare gate
     card: "Tap your Wingyan card on the reader",
+    skip: "Skip intro",
   },
   train: {
     intro: "Choose a stop to ride there.",

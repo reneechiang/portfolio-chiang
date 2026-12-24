@@ -1,0 +1,7 @@
+/* The fare gate fills the screen. It must be on top of the page (unlike the
+   train's backdrop, which sits behind it) so the card can be grabbed; the
+   top bar lifts itself above it. */
+.gate {
+  position: fixed;
+  inset: 0;
+}
