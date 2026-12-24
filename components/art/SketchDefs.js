@@ -14,13 +14,15 @@ export default function SketchDefs() {
             two, so strokes look hand-drawn instead of ruler-straight. The fixed
             seed keeps the wobble the same on every visit. userSpaceOnUse sizes
             the filter by the whole drawing, not the shape, so a perfectly
-            straight line (zero height) isn't cut away. */}
+            straight line (zero height) isn't cut away. The region reaches
+            well past the sides, for drawings like the concourse's back wall
+            that are drawn wider than the canvas and then scaled down. */}
         <filter
           id="ink"
           filterUnits="userSpaceOnUse"
-          x="-5%"
+          x="-30%"
           y="-5%"
-          width="110%"
+          width="160%"
           height="110%"
         >
           <feTurbulence
@@ -43,9 +45,9 @@ export default function SketchDefs() {
         <filter
           id="wash"
           filterUnits="userSpaceOnUse"
-          x="-5%"
+          x="-30%"
           y="-5%"
-          width="110%"
+          width="160%"
           height="110%"
         >
           <feGaussianBlur stdDeviation="1.5" />

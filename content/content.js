@@ -182,6 +182,26 @@ export const art = {
     // Car 1, door 3: the label on the screen door
     doorNumber: "1-3",
   },
+  gate: {
+    // The hanging sign above the fare gates
+    sign: "Wingyan Line",
+    exit: "Exit",
+    exitLetter: "A",
+    // Plain shop signs in the concourse, in title case like real signage:
+    // what each one sells, no brands
+    shops: {
+      bank: "Bank",
+      bakery: "Bakery",
+      cafe: "Sandwiches & Coffee",
+      store: "Convenience Store",
+      pharmacy: "Health & Beauty",
+    },
+    storeBadge: "24",
+    stationMap: "Station Map",
+    systemMap: "System Map",
+    addValue: "Add Value",
+    tickets: "Tickets",
+  },
   train: {
     // The decal across the top of each door leaf
     mindTheGap: "Please mind the gap",

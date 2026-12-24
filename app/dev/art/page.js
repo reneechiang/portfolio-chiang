@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Avatar from "@/components/art/Avatar";
+import Gate from "@/components/art/Gate";
 import TrainInterior from "@/components/art/TrainInterior";
 import PlatformPreview from "./PlatformPreview";
 import styles from "./page.module.css";
@@ -36,6 +37,8 @@ const palette = [
   "--tile-contact",
   "--tile-wingyan",
   "--queue-orange",
+  "--gate-green",
+  "--terrazzo",
 ];
 
 // Set only at night, so their chips are empty by day.
@@ -125,6 +128,11 @@ export default function ArtPreview() {
             <figcaption>{frame}</figcaption>
           </figure>
         ))}
+      </div>
+
+      <h2>Fare gate</h2>
+      <div className={styles.scene}>
+        <Gate />
       </div>
 
       <h2>Platform</h2>
