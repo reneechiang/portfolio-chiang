@@ -184,7 +184,8 @@ export default function Gate({ card = null }) {
           <CabinetFront key={x} x={x} main={x === 1150} />
         ))}
 
-        <g id="gate-card-spot" transform="translate(1600 900)">
+        {/* The card rests at an angle, at about the size it would be in a hand */}
+        <g id="gate-card-spot" transform="translate(1600 900) rotate(-8) scale(0.6)">
           {card}
         </g>
       </g>

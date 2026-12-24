@@ -2,6 +2,7 @@ import { notFound } from "next/navigation";
 import Avatar from "@/components/art/Avatar";
 import Gate from "@/components/art/Gate";
 import TrainInterior from "@/components/art/TrainInterior";
+import WingyanCard from "@/components/art/WingyanCard";
 import PlatformPreview from "./PlatformPreview";
 import styles from "./page.module.css";
 
@@ -130,9 +131,26 @@ export default function ArtPreview() {
         ))}
       </div>
 
+      <h2>Wingyan card</h2>
+      {/* Own ids, so they don't clash with the card resting on the gate */}
+      <div className={styles.avatars}>
+        <figure>
+          <svg viewBox="-230 -150 460 300" className={styles.card}>
+            <WingyanCard id="preview-card" />
+          </svg>
+          <figcaption>Front</figcaption>
+        </figure>
+        <figure>
+          <svg viewBox="-230 -150 460 300" className={styles.card}>
+            <WingyanCard id="preview-card-back" side="back" />
+          </svg>
+          <figcaption>Back</figcaption>
+        </figure>
+      </div>
+
       <h2>Fare gate</h2>
       <div className={styles.scene}>
-        <Gate />
+        <Gate card={<WingyanCard />} />
       </div>
 
       <h2>Platform</h2>

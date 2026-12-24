@@ -202,6 +202,10 @@ export const art = {
     addValue: "Add Value",
     tickets: "Tickets",
   },
+  // The Wingyan card, Renee's own transit card
+  card: {
+    name: "Wingyan Line",
+  },
   train: {
     // The decal across the top of each door leaf
     mindTheGap: "Please mind the gap",

@@ -1,0 +1,21 @@
+/* "Wingyan Line" on the card, in the signs' Klee One */
+.name,
+.backName {
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  fill: var(--sign-cream);
+}
+
+.name {
+  font-size: 34px;
+}
+
+.backName {
+  font-size: 26px;
+}
+
+/* The writing lines on the back stay faint */
+.rule {
+  stroke: var(--pencil);
+  stroke-width: 1;
+}
