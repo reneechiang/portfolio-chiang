@@ -3,11 +3,11 @@ import { Ink, Wash, far } from "./Sketch";
 import styles from "./Train.module.css";
 
 // The train seen from the platform, side on: two stainless steel cars joined
-// by a gangway, with the cab's rounded nose at the front (the left end, since
-// it arrives from the right). Drawn where it stops: the second car's doors
-// (#train-doors, with #train-door-left and #train-door-right) line up with
-// the platform's screen doors, and the first car has already passed out of
-// sight to the left.
+// by a gangway, with the cab's rounded nose at the front (the right end,
+// since it arrives from the left, heading towards Contact). Drawn where it
+// stops: the rear car's doors (#train-doors, with #train-door-left and
+// #train-door-right) line up with the platform's screen doors, and the cab
+// car has already passed out of sight to the right.
 //
 // Only the band between the platform sign and the platform edge (y 305 to
 // 790) shows through the screen doors, so the roof and wheels aren't drawn.
@@ -18,52 +18,46 @@ const top = 305;
 const bottom = 790;
 const carLength = 2480;
 const gangway = 40;
-// The second car starts just right of the gangway, and the first car ends
-// at its left
-const secondCar = gangway;
-const firstCar = -carLength;
+// The rear car starts just right of the platform's left edge, then the
+// gangway, then the cab car
+const rearCar = gangway;
+const cabCar = rearCar + carLength + gangway;
+const nose = cabCar + carLength;
 
-// How far right the train starts, so even its nose is off-screen
-export const trainStart = carLength + 1920 + 100;
+// How far left the train starts, so even its nose is off-screen
+export const trainStart = -(nose + 100);
 
 // Along each car, from its left end: two door pairs, and the windows between
 // and around them
 const doorPairs = [760, 1660];
 const windows = [220, 460, 1180, 1420, 2120];
 
-// Black chevrons down a yellow warning stripe, as on the door pillars inside
-function warningChevrons(x) {
-  let d = "";
-  for (let y = 338; y < 780; y += 16) d += `M${x + 2} ${y}L${x + 6} ${y + 5}L${x + 10} ${y}`;
-  return d;
-}
-
 // One leaf of a train door, the outside of the leaves in the train interior:
-// a steel panel with a riveted rounded window, a rubber seal where the leaves
-// meet, and a yellow chevron warning stripe along its outer edge.
-function TrainDoorLeaf({ id, x, stripeX, sealX }) {
+// a steel panel with a riveted rounded window, and a rubber seal where the
+// leaves meet. (The yellow warning stripes are only on the inside.) Drawn
+// from (0, 0), 160 wide and 460 tall; `sealX` is 0 or 156.
+export const trainDoorLeafSize = { width: 160, height: 460 };
+export function TrainDoorLeaf({ id, sealX }) {
   const rivets = [];
-  for (let y = 424; y <= 608; y += 17) rivets.push(y);
+  for (let y = 94; y <= 278; y += 17) rivets.push(y);
   return (
     <g id={id}>
-      <rect x={x} y={330} width={160} height={460} fill="var(--paper)" />
+      <rect x="0" y="0" width="160" height="460" fill="var(--paper)" />
       <Wash>
-        <rect x={x} y={330} width={160} height={460} fill="var(--pencil)" opacity="0.14" />
-        <rect x={x + 35} y={413} width={90} height={202} rx="14" fill="var(--sky)" opacity="0.45" />
-        <rect x={stripeX} y={334} width={12} height={452} fill="var(--platform-yellow)" opacity="0.8" />
+        <rect x="0" y="0" width="160" height="460" fill="var(--pencil)" opacity="0.14" />
+        <rect x="35" y="83" width="90" height="202" rx="14" fill="var(--sky)" opacity="0.45" />
       </Wash>
-      <rect x={sealX} y={330} width={4} height={460} fill="var(--sign-navy)" opacity="0.5" />
+      <rect x={sealX} y="0" width="4" height="460" fill="var(--sign-navy)" opacity="0.85" />
       <Ink>
-        <rect x={x} y={330} width={160} height={460} />
-        <rect x={x + 27} y={405} width={106} height={218} rx="18" />
-        <rect x={x + 35} y={413} width={90} height={202} rx="14" />
+        <rect x="0" y="0" width="160" height="460" />
+        <rect x="27" y="75" width="106" height="218" rx="18" />
+        <rect x="35" y="83" width="90" height="202" rx="14" />
         {rivets.map((y) => (
           <g key={y}>
-            <circle cx={x + 31} cy={y} r="1.3" />
-            <circle cx={x + 129} cy={y} r="1.3" />
+            <circle cx="31" cy={y} r="1.3" />
+            <circle cx="129" cy={y} r="1.3" />
           </g>
         ))}
-        <path d={warningChevrons(stripeX)} />
       </Ink>
     </g>
   );
@@ -118,107 +112,239 @@ function Window({ x }) {
   );
 }
 
-// The body's outline. The cab's nose curves back at the top and bottom, like
-// the rounded fronts of the real trains.
-function bodyShape(x, cab) {
-  const end = x + carLength;
-  if (!cab) return `M${x} ${top}H${end}V${bottom}H${x}Z`;
+// The body's outline. The cab's nose (the right end) curves back at the top
+// and bottom, like the rounded fronts of the real trains.
+function bodyShape(cab) {
+  const end = carLength;
+  if (!cab) return `M0 ${top}H${end}V${bottom}H0Z`;
   return (
-    `M${x + 110} ${top}H${end}V${bottom}H${x + 40}` +
-    `C${x + 14} ${bottom} ${x} ${bottom - 30} ${x} ${bottom - 90}V${top + 210}` +
-    `C${x} ${top + 110} ${x + 40} ${top + 20} ${x + 110} ${top}Z`
+    `M0 ${top}H${end - 110}` +
+    `C${end - 40} ${top + 20} ${end} ${top + 110} ${end} ${top + 210}V${bottom - 90}` +
+    `C${end} ${bottom - 30} ${end - 14} ${bottom} ${end - 40} ${bottom}H0Z`
   );
 }
 
-function Car({ at, cab = false, number, doorIds = false }) {
-  const x = 0;
-  const body = bodyShape(x, cab);
+// The cab's dark windscreen, raked back with the nose
+const windscreen = `M${carLength - 30} 392H${carLength - 190}V542H${carLength - 8}V470C${carLength - 8} 430 ${carLength - 16} 404 ${carLength - 30} 392Z`;
+
+// Inside the car, seen through the open doorway (0 to 320 across): the
+// doors on the far side, drawn like the ones in the train interior but
+// smaller, with the route display above them, red handles on the walls
+// beside them, and the floor with its yellow edge.
+const farLeaves = [66, 160];
+const farTop = 366;
+const farBottom = 742;
+
+// Chevrons down one of the far door's narrow warning stripes
+function farChevrons(x) {
+  let d = "";
+  for (let y = farTop + 4; y < farBottom - 4; y += 8) d += `M${x + 1} ${y}L${x + 4} ${y + 4}L${x + 7} ${y}`;
+  return d;
+}
+
+function FarDoorLeaf({ x }) {
+  let rivets = "";
+  for (let y = 424; y <= 528; y += 13) rivets += `M${x + 16.5} ${y}h0.1M${x + 77.5} ${y}h0.1`;
+  return (
+    <g>
+      <Wash>
+        <rect x={x + 6} y="380" width="82" height="13" rx="2" fill="var(--platform-yellow)" opacity="0.75" />
+        <rect x={x + 18} y="416" width="58" height="120" rx="8" fill="var(--sky)" opacity="0.45" />
+      </Wash>
+      <Ink fine>
+        <rect x={x + 6} y="380" width="82" height="13" rx="2" className={far} />
+        {/* Mind-the-gap icon and a line of lettering */}
+        <circle cx={x + 14} cy="386.5" r="4.5" fill="var(--paper)" />
+        <path d={`M${x + 11} 389H${x + 13.5}M${x + 14.5} 389H${x + 17}M${x + 12} 388L${x + 14} 384.5L${x + 16} 386.5`} strokeWidth="1" />
+        <path d={`M${x + 22} 386.5H${x + 80}`} className={far} />
+        <rect x={x + 13} y="411" width="68" height="130" rx="11" />
+        <rect x={x + 18} y="416" width="58" height="120" rx="8" />
+        <path d={rivets} strokeLinecap="round" strokeWidth="2.2" />
+        {/* No-leaning sticker on the glass */}
+        <circle cx={x + 47} cy="434" r="6" fill="var(--paper)" stroke="var(--line-red)" />
+        <path d={`M${x + 43} 430L${x + 51} 438`} stroke="var(--line-red)" />
+      </Ink>
+    </g>
+  );
+}
+
+function FarWallHandle({ x }) {
+  return (
+    <g>
+      <rect x={x - 2.5} y="456" width="5" height="86" rx="2.5" fill="var(--line-red)" opacity="0.65" stroke="none" />
+      <rect x={x - 2.5} y="456" width="5" height="86" rx="2.5" />
+      <path d={`M${x} 452V456M${x} 542V546M${x - 4} 452H${x + 4}M${x - 4} 546H${x + 4}`} />
+    </g>
+  );
+}
+
+function Doorway() {
+  return (
+    <g>
+      <rect x="0" y="330" width="320" height="460" fill="var(--paper)" />
+      <Wash>
+        {/* Dimmer inside the car, the steel doors, and the floor */}
+        <rect x="0" y="330" width="320" height="460" fill="var(--pencil)" opacity="0.12" />
+        <rect x="66" y={farTop} width="188" height={farBottom - farTop} fill="var(--pencil)" opacity="0.14" />
+        <rect x="0" y={farBottom} width="320" height={790 - farBottom} fill="var(--pencil)" opacity="0.28" />
+        {/* Yellow warning stripes on the far door's pillars, and the yellow
+            edges of both doorways */}
+        <rect x="58" y={farTop} width="8" height={farBottom - farTop} fill="var(--platform-yellow)" opacity="0.85" />
+        <rect x="254" y={farTop} width="8" height={farBottom - farTop} fill="var(--platform-yellow)" opacity="0.85" />
+        <rect x="66" y={farBottom} width="188" height="6" fill="var(--platform-yellow)" opacity="0.8" />
+        <rect x="0" y="780" width="320" height="10" fill="var(--platform-yellow)" opacity="0.8" />
+        {/* The route display's screen */}
+        <rect x="88" y="341" width="144" height="18" rx="4" fill="var(--sky)" opacity="0.4" />
+      </Wash>
+      {farLeaves.map((x) => (
+        <FarDoorLeaf key={x} x={x} />
+      ))}
+      <Ink fine>
+        {/* Ceiling line, the door header and the floor line */}
+        <path d={`M0 338H320M40 ${farTop}H280M0 ${farBottom}H320`} className={far} />
+        <path d={`M40 338V${farBottom}M280 338V${farBottom}`} className={far} />
+        {/* Route display: the red line with its stops */}
+        <rect x="84" y="338" width="152" height="24" rx="5" fill="var(--paper)" />
+        <rect x="88" y="341" width="144" height="18" rx="4" />
+        <path d="M100 351H220" stroke="var(--line-red)" strokeWidth="2.5" />
+        {[100, 124, 148, 172, 196, 220].map((cx) => (
+          <circle key={cx} cx={cx} cy="351" r="2.6" fill="var(--paper)" stroke="var(--line-red)" />
+        ))}
+        {/* Door pillars with chevrons, the leaves and the seal between them */}
+        <rect x="58" y={farTop} width="8" height={farBottom - farTop} />
+        <rect x="254" y={farTop} width="8" height={farBottom - farTop} />
+        <path d={farChevrons(58) + farChevrons(254)} strokeWidth="1.2" />
+        <rect x="66" y={farTop} width="94" height={farBottom - farTop} />
+        <rect x="160" y={farTop} width="94" height={farBottom - farTop} />
+        <rect x="158.5" y={farTop} width="3" height={farBottom - farTop} fill="var(--ink)" opacity="0.55" stroke="none" />
+        <path d={`M66 ${farBottom + 6}H254`} className={far} />
+        {/* Handles on the walls beside the door */}
+        <FarWallHandle x={49} />
+        <FarWallHandle x={271} />
+        {/* No-smoking sticker on the left wall, green exit sign on the right */}
+        <circle cx="49" cy="390" r="6" fill="var(--paper)" stroke="var(--line-red)" />
+        <path d="M45 386L53 394" stroke="var(--line-red)" />
+        <rect x="265" y="383" width="12" height="12" rx="1" fill="var(--hills)" />
+        <path d="M268 389H274M272 387L274 389L272 391" stroke="var(--sign-cream)" />
+      </Ink>
+      {/* A few speckles on the floor */}
+      {[
+        [30, 760],
+        [96, 772],
+        [150, 756],
+        [214, 768],
+        [286, 758],
+      ].map(([cx, cy]) => (
+        <circle key={cx} cx={cx} cy={cy} r="1.4" fill="var(--pencil)" opacity="0.5" />
+      ))}
+    </g>
+  );
+}
+
+// A door pair set into a recessed frame in the body: the two leaves meet at
+// a dark rubber seam, and open by sliding into pockets in the body. Drawn
+// from x = 0 and moved into place, so one clip (the doorway) fits every pair.
+// `leaves={false}` leaves out the leaves, for a scene that draws them on
+// their own layer.
+function DoorPair({ x, ids, leaves: showLeaves = true }) {
+  const clip = `train-doorway-${x}`;
+  const leaves = showLeaves && (
+    <>
+      <g transform="translate(0 330)">
+        <TrainDoorLeaf id={ids ? "train-door-left" : undefined} sealX={156} />
+      </g>
+      <g transform="translate(160 330)">
+        <TrainDoorLeaf id={ids ? "train-door-right" : undefined} sealX={0} />
+      </g>
+    </>
+  );
+  return (
+    <g transform={`translate(${x} 0)`}>
+      <clipPath id={clip}>
+        <rect x="0" y="330" width="320" height="460" />
+      </clipPath>
+      <Wash>
+        <rect x={-8} y={322} width={336} height={468} fill="var(--pencil)" opacity="0.35" />
+      </Wash>
+      <Ink>
+        <rect x={-8} y={322} width={336} height={468} />
+      </Ink>
+      <g clipPath={`url(#${clip})`}>
+        <Doorway />
+        {ids ? <g id="train-doors">{leaves}</g> : leaves}
+      </g>
+    </g>
+  );
+}
+
+function Car({ at, cab = false, number, doorIds = false, doorLeaves = true }) {
+  const body = bodyShape(cab);
   // Faint vertical ribs on the stainless steel under the stripe
   let ribs = "";
-  for (let rx = x + (cab ? 60 : 20); rx < x + carLength; rx += 26) ribs += `M${rx} 632V${bottom - 4}`;
-
-  const doors = doorPairs.map((d, i) => {
-    const ids = doorIds && i === 0;
-    const leaves = (
-      <>
-        <TrainDoorLeaf id={ids ? "train-door-left" : undefined} x={x + d} stripeX={x + d + 4} sealX={x + d + 156} />
-        <TrainDoorLeaf
-          id={ids ? "train-door-right" : undefined}
-          x={x + d + 160}
-          stripeX={x + d + 304}
-          sealX={x + d + 160}
-        />
-      </>
-    );
-    return ids ? (
-      <g key={d} id="train-doors">
-        {leaves}
-      </g>
-    ) : (
-      <g key={d}>{leaves}</g>
-    );
-  });
+  for (let rx = 20; rx < carLength - (cab ? 60 : 0); rx += 26) ribs += `M${rx} 632V${bottom - 4}`;
 
   return (
     <g transform={`translate(${at} 0)`}>
       <path d={body} fill="var(--paper)" />
       <Wash>
         <path d={body} fill="var(--pencil)" opacity="0.14" />
-        <rect x={x} y="600" width={carLength} height="22" fill="var(--line-red)" opacity="0.75" />
+        <rect x="0" y="600" width={carLength} height="22" fill="var(--line-red)" opacity="0.75" />
       </Wash>
-      {/* The cab: a dark windscreen raked back with the nose, and a
-          headlight in the stripe */}
+      {/* The cab: the windscreen, and a headlight in the stripe */}
       {cab && (
         <>
           <Wash>
-            <path
-              d={`M${x + 30} 392H${x + 190}V542H${x + 8}V470C${x + 8} 430 ${x + 16} 404 ${x + 30} 392Z`}
-              fill="var(--sign-navy)"
-              opacity="0.7"
-            />
+            <path d={windscreen} fill="var(--sign-navy)" opacity="0.7" />
           </Wash>
-          <circle cx={x + 26} cy="611" r="7" fill="var(--platform-yellow)" />
+          <circle cx={carLength - 26} cy="611" r="7" fill="var(--platform-yellow)" />
         </>
       )}
       {windows
-        .filter((w) => !(cab && w < 400))
+        .filter((w) => !(cab && w + 200 > carLength - 200))
         .map((w) => (
-          <Window key={w} x={x + w} />
+          <Window key={w} x={w} />
         ))}
       <Ink>
         <path d={body} />
-        <path d={`M${x} 600H${x + carLength}M${x} 622H${x + carLength}`} />
+        <path d={`M0 600H${carLength}M0 622H${carLength}`} />
         <path d={ribs} className={far} opacity="0.5" />
         {cab && (
           <>
-            <path
-              d={`M${x + 30} 392H${x + 190}V542H${x + 8}V470C${x + 8} 430 ${x + 16} 404 ${x + 30} 392Z`}
-            />
-            <circle cx={x + 26} cy="611" r="7" />
+            <path d={windscreen} />
+            <circle cx={carLength - 26} cy="611" r="7" />
           </>
         )}
       </Ink>
-      {doors}
-      <text x={x + 1300} y="370" textAnchor="middle" className={styles.carNumber}>
+      {doorPairs.map((d, i) => (
+        <DoorPair key={d} x={d} ids={doorIds && i === 0} leaves={doorLeaves || !(doorIds && i === 0)} />
+      ))}
+      <text x="1300" y="370" textAnchor="middle" className={styles.carNumber}>
         {number}
       </text>
     </g>
   );
 }
 
-export default function Train() {
-  const [firstNumber, secondNumber] = art.platform.carNumbers;
+// Where the boarding doorway is when the train has stopped, in scene units
+export const boardingDoorway = { x: rearCar + doorPairs[0], y: 330, width: 320, height: 460 };
+
+// `boardingLeaves={false}` draws the boarding doorway without its door leaves.
+export default function Train({ boardingLeaves = true }) {
+  const [rearNumber, cabNumber] = art.platform.carNumbers;
+  const gap = rearCar + carLength;
   return (
     <g>
-      <Car at={firstCar} cab number={firstNumber} />
+      <Car at={rearCar} number={rearNumber} doorIds doorLeaves={boardingLeaves} />
       {/* The gangway between the cars: dark rubber bellows */}
-      <Wash>
-        <rect x="0" y={top + 40} width={gangway} height={bottom - top - 40} fill="var(--sign-navy)" opacity="0.75" />
-      </Wash>
-      <Ink>
-        <path d={`M8 ${top + 40}V${bottom}M20 ${top + 40}V${bottom}M32 ${top + 40}V${bottom}`} className={far} />
-      </Ink>
-      <Car at={secondCar} number={secondNumber} doorIds />
+      <g transform={`translate(${gap} 0)`}>
+        <Wash>
+          <rect x="0" y={top + 40} width={gangway} height={bottom - top - 40} fill="var(--sign-navy)" opacity="0.75" />
+        </Wash>
+        <Ink>
+          <path d={`M8 ${top + 40}V${bottom}M20 ${top + 40}V${bottom}M32 ${top + 40}V${bottom}`} className={far} />
+        </Ink>
+      </g>
+      <Car at={cabCar} cab number={cabNumber} />
     </g>
   );
 }

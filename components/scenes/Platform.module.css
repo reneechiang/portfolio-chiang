@@ -42,3 +42,52 @@
   top: 0;
   white-space: nowrap;
 }
+
+/* The track wall and the platform in front, stacked over each other */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The train's layer: x 0 to 5120 in scene units, wide enough for the
+   whole train. The browser keeps it as one picture to slide. */
+.trainLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(5120 / 1920 * 100%);
+  height: 100%;
+  will-change: transform;
+}
+
+.trainLayer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The train's boarding doorway, which hides the door leaves as they slide
+   into the body */
+.doorway {
+  position: absolute;
+  overflow: hidden;
+}
+
+/* A door leaf on its own layer. Its outline may poke just past its box. */
+.leaf {
+  position: absolute;
+  will-change: transform;
+}
+
+.doorway .leaf {
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+
+.leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
