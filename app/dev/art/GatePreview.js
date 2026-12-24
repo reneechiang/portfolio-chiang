@@ -4,18 +4,22 @@ import { useState } from "react";
 import Gate from "@/components/scenes/Gate";
 import styles from "./page.module.css";
 
-// The working fare gate, with a count of how many times the card has
-// touched the reader.
+// The working fare gate. Passing through counts once; "Reset" puts a fresh
+// gate back (a new key makes React draw it from scratch).
 export default function GatePreview() {
-  const [taps, setTaps] = useState(0);
+  const [passes, setPasses] = useState(0);
+  const [round, setRound] = useState(0);
 
   return (
     <>
       <p className={styles.option}>
-        Drag the card onto the reader, or click it. Reader taps: {taps}
+        Drag the card onto the reader, or click it. Passed through: {passes}{" "}
+        <button type="button" onClick={() => setRound((count) => count + 1)}>
+          Reset
+        </button>
       </p>
       <div className={styles.scene}>
-        <Gate onTap={() => setTaps((count) => count + 1)} />
+        <Gate key={round} onPassed={() => setPasses((count) => count + 1)} />
       </div>
     </>
   );

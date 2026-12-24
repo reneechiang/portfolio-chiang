@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { animate, createDraggable, utils } from "animejs";
+import { animate, createDraggable, createTimeline, utils } from "animejs";
 import GateArt from "@/components/art/Gate";
 import WingyanCard from "@/components/art/WingyanCard";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
@@ -17,27 +17,55 @@ function offsetToReader(draggable, card, reader) {
   };
 }
 
+// After the card taps the reader: the reader's light flashes twice, the
+// paddles swing open around their hinges, and the view walks forward
+// through the gap as the scene fades out. Then onPassed is called. With
+// motion off, the paddles are simply open and onPassed is called at once.
+// Returns the timeline, so it can be stopped if the scene goes away.
+function playGateOpen(stage, motion, onPassed) {
+  const light = stage.querySelector("#gate-reader-light");
+  const paddles = stage.querySelectorAll("#gate-paddle-left, #gate-paddle-right");
+  // Seen from the front, a paddle swinging away looks like it narrows
+  // toward its hinge
+  const open = { scaleX: 0.12 };
+
+  if (!motion) {
+    utils.set(paddles, open);
+    onPassed();
+    return null;
+  }
+
+  const flash = { to: 0.15, duration: 120 };
+  const lit = { to: 1, duration: 120 };
+  return createTimeline({ onComplete: onPassed })
+    .add(light, { opacity: [flash, lit, flash, lit] })
+    .add(paddles, { ...open, duration: 700, ease: "outCubic" }, 450)
+    .add(stage, { scale: 2.6, duration: 1500, ease: "inQuad" }, 1000)
+    .add(stage, { opacity: 0, duration: 600, ease: "linear" }, 1900);
+}
+
 function overlaps(a, b) {
   return a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
 }
 
 // The fare gate screen: the gate art with the Wingyan card resting at bottom
 // right as a real button. Drag the card onto the reader, or click or tap it
-// (or press Enter or Space) and it glides there itself. Either way onTap is
-// called once the card touches the reader. The middle gate's reader glows,
-// and the card nudges toward it when left alone, to show where it goes.
-export default function Gate({ onTap }) {
+// (or press Enter or Space) and it glides there itself. Once it touches the
+// reader the gate opens and the view walks through, then onPassed is called.
+// The middle gate's reader glows, and the card nudges toward it when left
+// alone, to show where it goes.
+export default function Gate({ onPassed }) {
   const stageRef = useRef(null);
   const cardRef = useRef(null);
   // Set by the effect below, so a keyboard press can start the same glide
   const glideRef = useRef(null);
-  // Kept in a ref so the effect doesn't restart when onTap changes
-  const onTapRef = useRef(onTap);
+  // Kept in a ref so the effect doesn't restart when onPassed changes
+  const onPassedRef = useRef(onPassed);
   const motion = useMotionAllowed();
 
   useEffect(() => {
-    onTapRef.current = onTap;
-  }, [onTap]);
+    onPassedRef.current = onPassed;
+  }, [onPassed]);
 
   // Dragging always works: it is the visitor moving the card themselves.
   // With motion off, the card jumps instead of gliding, and the glow and
@@ -55,6 +83,7 @@ export default function Gate({ onTap }) {
     let grabbedAt = [0, 0];
     let idleTimer;
     let nudge;
+    let opening;
 
     // The reader's glow breathes slowly until the card is over it
     const pulse = animate(glow, {
@@ -138,8 +167,9 @@ export default function Gate({ onTap }) {
       },
     });
 
-    // Moves the card onto the reader, holds it there for a beat, calls
-    // onTap, and brings it back
+    // Moves the card onto the reader, opens the gate, and brings the card
+    // back while the gate opens. It only happens once: the card stays put
+    // after that.
     function glide() {
       if (busy) return;
       busy = true;
@@ -151,20 +181,8 @@ export default function Gate({ onTap }) {
         ease: "outQuad",
         onComplete: () => {
           highlight(true);
-          onTapRef.current?.();
-          animate(draggable, {
-            x: 0,
-            y: 0,
-            delay: 300,
-            duration: 600 * speed,
-            ease: "inOutQuad",
-            onBegin: () => highlight(false),
-            onComplete: () => {
-              busy = false;
-              draggable.enable();
-              waitThenNudge();
-            },
-          });
+          opening = playGateOpen(stageRef.current, motion, () => onPassedRef.current?.());
+          animate(draggable, { x: 0, y: 0, delay: 300, duration: 600 * speed, ease: "inOutQuad" });
         },
       });
     }
@@ -173,6 +191,7 @@ export default function Gate({ onTap }) {
 
     return () => {
       stopNudging();
+      opening?.revert();
       pulse.revert();
       draggable.revert();
       light.style.fill = "";

@@ -16,6 +16,11 @@
   width: max(100cqw, 100cqh * 16 / 9);
   aspect-ratio: 16 / 9;
   translate: -50% -50%;
+  /* Walking through the gate zooms in on the gap between the paddles. The
+     browser keeps the stage as one picture and scales that, instead of
+     redrawing the whole sketched scene on every frame. */
+  transform-origin: 50% 70%;
+  will-change: transform;
 }
 
 /* Centred on (1600, 900), at 0.6 of the card's size (its drawing is 440 by

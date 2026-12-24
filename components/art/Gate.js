@@ -9,10 +9,9 @@ import styles from "./Gate.module.css";
 // Parts that move later have ids: #gate-reader and #gate-reader-light (the
 // card reader for the middle gate, and the light above it that flashes),
 // #gate-reader-glow (the soft green glow behind the reader that marks it as
-// the one to use), #gate-paddle-left and #gate-paddle-right (they swing
-// open) and
-// #gate-camera (everything, for walking through the gate). The Wingyan card
-// is not part of the art: the gate screen lays it on top as a button.
+// the one to use), and #gate-paddle-left and #gate-paddle-right (they swing
+// open). The Wingyan card is not part of the art: the gate screen lays it
+// on top as a button.
 
 // Where (x, y) on the front of the gates lands `depth` of the way to the
 // vanishing point's distance: 1 is the front, smaller is further away.
@@ -177,7 +176,7 @@ export default function Gate() {
       aria-hidden="true"
       focusable="false"
     >
-      <g id="gate-camera">
+      <g>
         <Concourse />
 
         {/* Gate cabinets: sides and tops first, then the paddles, then the
