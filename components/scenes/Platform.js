@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { createTimeline, splitText, stagger, utils } from "animejs";
+import { createTimeline, splitText, stagger, utils, waapi } from "animejs";
 import Avatar from "@/components/art/Avatar";
 import PlatformArt, { ScreenDoorLeaf, screenDoorLeafSize, screenDoorLeaves } from "@/components/art/Platform";
 import Train, { TrainDoorLeaf, boardingDoorway, trainDoorLeafSize, trainStart } from "@/components/art/Train";
@@ -61,15 +61,21 @@ function LeafLayer({ id, style, size, children }) {
 //    train doors slide open together.
 // 4. The avatar walks to the doorway, getting smaller as she goes, and fades
 //    as she steps inside. The view follows her into the doorway, and
-//    `onBoarded` is called on the way, so the train interior can fade in
-//    while the view is still moving.
+//    `onBoarded` is called on the way, so the page can fade to paper while
+//    the view is still moving.
 // Sounds play along through `sound(name, options)`: the train's rumble as it
 // slides in (fading as it stops), the announcement as the board says
 // "Arriving", and the chime with the doors sliding as they open.
 // With motion off, the board shows the last word and the train is already
-// in with its doors open, and the avatar waits. Until `playing`, the scene
-// waits at its first moment. Returns the timeline, or null.
-function playArrival({ stage, train, avatar, words, motion, playing, sound, onBoarded }) {
+// in with its doors open, and the avatar waits. Returns something to
+// revert, or null.
+//
+// The view's two moves (settling back at the start, following her into the
+// doorway at the end) are handed to the browser's own animation engine
+// (waapi) as plain transforms. The browser runs those apart from the page's
+// scripts, so they stay smooth even while the page is busy, as it is just
+// before and after a scene changes.
+function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) {
   const last = words.length - 1;
   const light = stage.querySelector("#door-light");
   // Each leaf and which way it slides open, by its own width
@@ -90,13 +96,12 @@ function playArrival({ stage, train, avatar, words, motion, playing, sound, onBo
   }
   utils.set(train, { x: alongLayer(trainStart) });
   // The view starts a little closer, and settles back once it plays
-  utils.set(stage, { scale: 1.15 });
-  if (!playing) return null;
+  stage.style.transform = "scale(1.15)";
 
+  const camera = [waapi.animate(stage, { transform: ["scale(1.15)", "scale(1)"], duration: 1400, ease: "outCubic" })];
   const tick = 800;
   const flip = { duration: 350, ease: "outCubic", delay: stagger(35) };
   const timeline = createTimeline();
-  timeline.add(stage, { scale: 1, duration: 1400, ease: "outCubic" }, 0);
   for (let i = 1; i <= last; i++) {
     timeline
       .add(words[i - 1].chars, { y: "-100%", ...flip }, i * tick)
@@ -137,9 +142,17 @@ function playArrival({ stage, train, avatar, words, motion, playing, sound, onBo
 
   const inDoorway = walkAboard(timeline, avatar, stopped + 1700);
   timeline
-    .add(stage, { scale: 1.9, duration: 1000, ease: "inQuad" }, inDoorway - 200)
+    .call(() => {
+      camera.push(waapi.animate(stage, { transform: ["scale(1)", "scale(1.9)"], duration: 1000, ease: "inQuad" }));
+    }, inDoorway - 200)
     .call(onBoarded, inDoorway + 100);
-  return timeline;
+  return {
+    revert() {
+      timeline.revert();
+      camera.forEach((move) => move.revert());
+      stage.style.transform = "";
+    },
+  };
 }
 
 // Adds the avatar's walk to the doorway to `timeline`, starting at `start`.
@@ -189,9 +202,7 @@ function walkAboard(timeline, avatar, start) {
 // board counts down to the train. The board's clock shows the visitor's own
 // time.
 // With onSkip, a "Skip intro" button lets the visitor go straight aboard.
-// `playing={false}` draws the platform ready but holds the arrival back, so
-// it can be drawn early, out of sight.
-export default function Platform({ playing = true, onBoarded, onSkip }) {
+export default function Platform({ onBoarded, onSkip }) {
   const stageRef = useRef(null);
   const trainRef = useRef(null);
   const avatarRef = useRef(null);
@@ -234,7 +245,6 @@ export default function Platform({ playing = true, onBoarded, onSkip }) {
       avatar: avatarRef.current,
       words,
       motion,
-      playing,
       sound,
       onBoarded: () => onBoardedRef.current?.(),
     });
@@ -245,7 +255,7 @@ export default function Platform({ playing = true, onBoarded, onSkip }) {
       stops.forEach((stop) => stop());
       words.forEach((word) => word.revert());
     };
-  }, [motion, playing]);
+  }, [motion]);
 
   return (
     <div className={styles.screen}>
