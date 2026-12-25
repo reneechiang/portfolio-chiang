@@ -4,6 +4,7 @@ import Avatar from "@/components/art/Avatar";
 import PlatformArt, { ScreenDoorLeaf, screenDoorLeafSize, screenDoorLeaves } from "@/components/art/Platform";
 import Train, { TrainDoorLeaf, boardingDoorway, trainDoorLeafSize, trainStart } from "@/components/art/Train";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
+import { useSound } from "@/hooks/useSound";
 import { art } from "@/content/content";
 import styles from "./Platform.module.css";
 
@@ -58,10 +59,13 @@ function LeafLayer({ id, style, size, children }) {
 //    train doors slide open together.
 // 4. The avatar walks to the doorway, getting smaller as she goes, and fades
 //    as she steps inside. Then `onBoarded` is called.
+// Sounds play along through `sound(name, options)`: the train's rumble as it
+// slides in (fading as it stops), the announcement as the board says
+// "Arriving", and the chime with the doors sliding as they open.
 // With motion off, the board shows the last word and the train is already
 // in with its doors open, and the avatar waits. Returns the timeline, or
 // null.
-function playArrival({ stage, train, avatar, words, motion, onBoarded }) {
+function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) {
   const last = words.length - 1;
   const light = stage.querySelector("#door-light");
   // Each leaf and which way it slides open, by its own width
@@ -90,22 +94,38 @@ function playArrival({ stage, train, avatar, words, motion, onBoarded }) {
       .add(words[i - 1].chars, { y: "-100%", ...flip }, i * tick)
       .add(words[i].chars, { y: ["100%", "0%"], ...flip }, i * tick + 120);
   }
-  timeline.add(
-    train,
-    {
-      x: [
-        { to: alongLayer(6), duration: 3800, ease: "outCubic" },
-        { to: alongLayer(0), duration: 500, ease: "inOutSine" },
-      ],
-    },
-    last * tick - 300,
-  );
+  const slideStart = last * tick - 300;
+  const slide = 4300;
+  timeline
+    .add(
+      train,
+      {
+        x: [
+          { to: alongLayer(6), duration: 3800, ease: "outCubic" },
+          { to: alongLayer(0), duration: 500, ease: "inOutSine" },
+        ],
+      },
+      slideStart,
+    )
+    // The rumble is a steady recording, so only the slide's length of it
+    // plays, softer than the other sounds: it swells as the train comes
+    // into the station and dies away as it stops
+    .call(() => sound("arrival", { duration: slide / 1000, level: 0.6, fadeIn: 1.2, fadeOut: 1.5 }), slideStart)
+    .call(() => sound("mindTheGap"), last * tick + 400);
 
-  const stopped = last * tick - 300 + 4300;
+  const stopped = slideStart + slide;
+  const doorsOpen = stopped + 1000;
   timeline.add(light, { opacity: [1, 0.15, 1, 0.15, 1], duration: 900, ease: "steps(1)" }, stopped);
   leaves.forEach(([leaf, open]) => {
-    timeline.add(leaf, { x: ["0%", open], duration: 1100, ease: "inOutSine" }, stopped + 1000);
+    timeline.add(leaf, { x: ["0%", open], duration: 1100, ease: "inOutSine" }, doorsOpen);
   });
+  timeline.call(() => {
+    sound("chime");
+    // Only the doors sliding: from where they start moving in the
+    // recording to just after they thud open, which lands as the leaves
+    // finish opening
+    sound("doorOpen", { offset: 1.3, duration: 2.4, fadeOut: 0.8 });
+  }, doorsOpen);
 
   walkAboard(timeline, avatar, stopped + 1700);
   return timeline;
@@ -161,10 +181,14 @@ export default function Platform({ onBoarded }) {
   const trainRef = useRef(null);
   const avatarRef = useRef(null);
   const motion = useMotionAllowed();
-  // Kept in a ref so a new callback doesn't restart the arrival
+  const { play } = useSound();
+  // Kept in refs so a new callback, or a new volume, doesn't restart the
+  // arrival
   const onBoardedRef = useRef(onBoarded);
+  const playRef = useRef(play);
   useEffect(() => {
     onBoardedRef.current = onBoarded;
+    playRef.current = play;
   });
 
   useEffect(() => {
@@ -186,18 +210,23 @@ export default function Platform({ onBoarded }) {
     const words = [...stage.querySelectorAll(`.${styles.word}`)].map((word) =>
       splitText(word, { chars: { wrap: "clip" }, accessible: false }),
     );
+    // Each sound that starts, so leaving the scene early (Skip) can stop it
+    const stops = [];
+    const sound = (name, options) => stops.push(playRef.current(name, 0, options));
     const arrival = playArrival({
       stage,
       train: trainRef.current,
       avatar: avatarRef.current,
       words,
       motion,
+      sound,
       onBoarded: () => onBoardedRef.current?.(),
     });
 
     return () => {
       clearInterval(clockTimer);
       arrival?.revert();
+      stops.forEach((stop) => stop());
       words.forEach((word) => word.revert());
     };
   }, [motion]);
