@@ -579,8 +579,11 @@ export default function Platform({ trainIn = false, avatar = null, liveBoard = f
             <circle id="door-light" cx="960" cy="315" r="6" fill="var(--platform-yellow)" />
           </Ink>
 
-          {/* Next-train screen hanging from the ceiling, nearest the camera */}
-          <NextTrainScreen liveBoard={liveBoard} />
+          {/* Next-train screen hanging from the ceiling, nearest the camera,
+              over the left route strip (clear of the top bar's controls) */}
+          <g transform="translate(-1100 0)">
+            <NextTrainScreen liveBoard={liveBoard} />
+          </g>
 
           {/* The avatar stands here, by the queue lines, with her feet at this
               point. */}

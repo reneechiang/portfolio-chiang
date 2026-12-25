@@ -21,10 +21,11 @@
 }
 
 /* The first train's time on the next-train board, right-aligned at
-   x = 1676 in the board's top row, in the board's lettering */
+   x = 576 in the board's top row (the board is drawn at x = 1676 and moved
+   1100 left), in the board's lettering */
 .due {
   position: absolute;
-  right: calc(244 / 1920 * 100%);
+  right: calc(1344 / 1920 * 100%);
   top: calc(60 / 1080 * 100%);
   width: calc(140 / 1920 * 100%);
   height: calc(32 / 1080 * 100%);
