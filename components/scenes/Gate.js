@@ -3,7 +3,7 @@ import { animate, createDraggable, createTimeline, utils } from "animejs";
 import GateArt from "@/components/art/Gate";
 import WingyanCard from "@/components/art/WingyanCard";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
-import { unlockSound, useSound } from "@/hooks/useSound";
+import { prepareSound, unlockSound, useSound } from "@/hooks/useSound";
 import { ui } from "@/content/content";
 import styles from "./Gate.module.css";
 
@@ -76,6 +76,13 @@ export default function Gate({ onPassed, onSkip }) {
     onPassedRef.current = onPassed;
     playRef.current = play;
   });
+
+  // Gets sound ready while the visitor looks at the gate, so the tap that
+  // turns it on doesn't freeze the page while the browser sets audio up
+  useEffect(() => {
+    const ready = setTimeout(prepareSound, 1000);
+    return () => clearTimeout(ready);
+  }, []);
 
   // Dragging always works: it is the visitor moving the card themselves.
   // With motion off, the card jumps instead of gliding, and the glow and

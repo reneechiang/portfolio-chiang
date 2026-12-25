@@ -14,14 +14,20 @@ const FILES = {
 const FADE = 0.15;
 
 // One audio context and one decoded copy of each file, shared by the whole
-// page. Browsers only let audio start during a click or tap, so the context
-// is made in unlockSound(), which the first press on the card calls.
+// page. Making the context takes the browser a moment, so prepareSound()
+// makes it early, while nothing is happening; it starts paused, because
+// browsers only let audio play after a click or tap. The first press on the
+// card calls unlockSound(), which loads the files and lets it play.
 let context = null;
 const buffers = {};
 
+export function prepareSound() {
+  if (!context) context = new AudioContext();
+}
+
 export function unlockSound() {
-  if (!context) {
-    context = new AudioContext();
+  prepareSound();
+  if (!buffers.beep) {
     for (const [name, file] of Object.entries(FILES)) {
       buffers[name] = fetch(file)
         .then((response) => response.arrayBuffer())
