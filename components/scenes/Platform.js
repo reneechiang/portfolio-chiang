@@ -5,7 +5,7 @@ import PlatformArt, { ScreenDoorLeaf, screenDoorLeafSize, screenDoorLeaves } fro
 import Train, { TrainDoorLeaf, boardingDoorway, trainDoorLeafSize, trainStart } from "@/components/art/Train";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { useSound } from "@/hooks/useSound";
-import { art } from "@/content/content";
+import { art, ui } from "@/content/content";
 import styles from "./Platform.module.css";
 
 const countdown = art.platform.countdown;
@@ -50,6 +50,8 @@ function LeafLayer({ id, style, size, children }) {
 }
 
 // The arrival, as one timeline:
+// 0. The view settles back as if just stepped onto the platform (the fare
+//    gate's walk-through fades into this).
 // 1. The board counts down. `words` are the countdown's words, split into
 //    letters: each tick, the shown word's letters rise out of the board's
 //    row and the next word's letters rise in after them.
@@ -58,14 +60,16 @@ function LeafLayer({ id, style, size, children }) {
 // 3. The light above the door blinks twice, then the screen doors and the
 //    train doors slide open together.
 // 4. The avatar walks to the doorway, getting smaller as she goes, and fades
-//    as she steps inside. Then `onBoarded` is called.
+//    as she steps inside. The view follows her into the doorway, and
+//    `onBoarded` is called on the way, so the train interior can fade in
+//    while the view is still moving.
 // Sounds play along through `sound(name, options)`: the train's rumble as it
 // slides in (fading as it stops), the announcement as the board says
 // "Arriving", and the chime with the doors sliding as they open.
 // With motion off, the board shows the last word and the train is already
-// in with its doors open, and the avatar waits. Returns the timeline, or
-// null.
-function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) {
+// in with its doors open, and the avatar waits. Until `playing`, the scene
+// waits at its first moment. Returns the timeline, or null.
+function playArrival({ stage, train, avatar, words, motion, playing, sound, onBoarded }) {
   const last = words.length - 1;
   const light = stage.querySelector("#door-light");
   // Each leaf and which way it slides open, by its own width
@@ -85,10 +89,14 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
     return null;
   }
   utils.set(train, { x: alongLayer(trainStart) });
+  // The view starts a little closer, and settles back once it plays
+  utils.set(stage, { scale: 1.15 });
+  if (!playing) return null;
 
   const tick = 800;
   const flip = { duration: 350, ease: "outCubic", delay: stagger(35) };
-  const timeline = createTimeline({ onComplete: onBoarded });
+  const timeline = createTimeline();
+  timeline.add(stage, { scale: 1, duration: 1400, ease: "outCubic" }, 0);
   for (let i = 1; i <= last; i++) {
     timeline
       .add(words[i - 1].chars, { y: "-100%", ...flip }, i * tick)
@@ -127,14 +135,17 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
     sound("doorOpen", { offset: 1.3, duration: 2.4, fadeOut: 0.8 });
   }, doorsOpen);
 
-  walkAboard(timeline, avatar, stopped + 1700);
+  const inDoorway = walkAboard(timeline, avatar, stopped + 1700);
+  timeline
+    .add(stage, { scale: 1.9, duration: 1000, ease: "inQuad" }, inDoorway - 200)
+    .call(onBoarded, inDoorway + 100);
   return timeline;
 }
 
 // Adds the avatar's walk to the doorway to `timeline`, starting at `start`.
 // She swaps her standing pose for the walking one, steps through its six
 // frames about eight times a second while her layer moves and shrinks, and
-// fades as she steps in.
+// fades as she steps in. Returns when she reaches the doorway.
 function walkAboard(timeline, avatar, start) {
   const toDoor = 1800;
   const stepIn = 500;
@@ -171,12 +182,16 @@ function walkAboard(timeline, avatar, start) {
     .add(avatar, { ...offset(doorway), scale: doorway.scale, duration: toDoor, ease: "inSine" }, start)
     .add(avatar, { ...offset(aboard), scale: aboard.scale, duration: stepIn, ease: "outSine" }, start + toDoor)
     .add(avatar, { opacity: 0, duration: stepIn, ease: "linear" }, start + toDoor);
+  return start + toDoor;
 }
 
 // The platform: the avatar waits at the screen doors while the next-train
 // board counts down to the train. The board's clock shows the visitor's own
 // time.
-export default function Platform({ onBoarded }) {
+// With onSkip, a "Skip intro" button lets the visitor go straight aboard.
+// `playing={false}` draws the platform ready but holds the arrival back, so
+// it can be drawn early, out of sight.
+export default function Platform({ playing = true, onBoarded, onSkip }) {
   const stageRef = useRef(null);
   const trainRef = useRef(null);
   const avatarRef = useRef(null);
@@ -219,6 +234,7 @@ export default function Platform({ onBoarded }) {
       avatar: avatarRef.current,
       words,
       motion,
+      playing,
       sound,
       onBoarded: () => onBoardedRef.current?.(),
     });
@@ -229,7 +245,7 @@ export default function Platform({ onBoarded }) {
       stops.forEach((stop) => stop());
       words.forEach((word) => word.revert());
     };
-  }, [motion]);
+  }, [motion, playing]);
 
   return (
     <div className={styles.screen}>
@@ -302,6 +318,11 @@ export default function Platform({ onBoarded }) {
           ))}
         </div>
       </div>
+      {onSkip && (
+        <button type="button" className={styles.skip} onClick={onSkip}>
+          {ui.platform.skip}
+        </button>
+      )}
     </div>
   );
 }
