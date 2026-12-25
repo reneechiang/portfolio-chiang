@@ -6,25 +6,38 @@
   inset: 0;
 }
 
-/* One intro screen, filling it, so the next can be drawn underneath */
-.screen {
-  position: absolute;
+/* The paper between intro scenes. It sits over the scenes but under the
+   top bar, and the paper grain and vignette (drawn over everything) stay on
+   it, so it looks like the page of the sketchbook. The page sets how long
+   each fade takes. */
+.cover {
+  position: fixed;
   inset: 0;
+  background: var(--paper);
+  pointer-events: none;
+  will-change: opacity;
 }
 
-/* A screen fading out over the one beneath it */
-.fading {
-  animation: fade-out 700ms ease-in-out forwards;
+.closing {
+  animation: cover-close ease-in forwards;
 }
 
-@keyframes fade-out {
-  to {
+.closed {
+  opacity: 1;
+}
+
+.opening {
+  animation: cover-open ease-out forwards;
+}
+
+@keyframes cover-close {
+  from {
     opacity: 0;
   }
 }
 
-/* A wrapper that adds no box of its own, so the train and stations lay out
-   as if it weren't there */
-.contents {
-  display: contents;
+@keyframes cover-open {
+  to {
+    opacity: 0;
+  }
 }

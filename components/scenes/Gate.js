@@ -1,9 +1,9 @@
 import { useEffect, useRef } from "react";
-import { animate, createDraggable, createTimeline, utils } from "animejs";
+import { animate, createDraggable, createTimeline, utils, waapi } from "animejs";
 import GateArt from "@/components/art/Gate";
 import WingyanCard from "@/components/art/WingyanCard";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
-import { unlockSound, useSound } from "@/hooks/useSound";
+import { prepareSound, unlockSound, useSound } from "@/hooks/useSound";
 import { ui } from "@/content/content";
 import styles from "./Gate.module.css";
 
@@ -23,10 +23,14 @@ const PADDLES_AT = 0.45;
 
 // After the card taps the reader: the reader's light flashes twice, the
 // paddles swing open around their hinges, and the view walks forward
-// through the gap. onPassed is called partway through the walk, so the next
-// scene can fade in while the view is still moving. With motion off, the
+// through the gap. onPassed is called partway through the walk, so the
+// page can fade to paper while the view is still moving. With motion off, the
 // paddles are simply open and onPassed is called at once.
-// Returns the timeline, so it can be stopped if the scene goes away.
+// Returns something to revert, so it can be stopped if the scene goes away.
+//
+// The walk is handed to the browser's own animation engine (waapi) as a
+// plain transform, which the browser runs apart from the page's scripts: it
+// stays smooth even while the page is busy.
 function playGateOpen(stage, motion, onPassed) {
   const light = stage.querySelector("#gate-reader-light");
   const paddles = stage.querySelectorAll("#gate-paddle-left, #gate-paddle-right");
@@ -42,11 +46,20 @@ function playGateOpen(stage, motion, onPassed) {
 
   const flash = { to: 0.15, duration: 120 };
   const lit = { to: 1, duration: 120 };
-  return createTimeline()
+  let walk = null;
+  const timeline = createTimeline()
     .add(light, { opacity: [flash, lit, flash, lit] })
     .add(paddles, { ...open, duration: 700, ease: "outCubic" }, PADDLES_AT * 1000)
-    .add(stage, { scale: 2.6, duration: 1500, ease: "inQuad" }, 1000)
+    .call(() => {
+      walk = waapi.animate(stage, { transform: ["scale(1)", "scale(2.6)"], duration: 1500, ease: "inQuad" });
+    }, 1000)
     .call(onPassed, 1700);
+  return {
+    revert() {
+      timeline.revert();
+      walk?.revert();
+    },
+  };
 }
 
 function overlaps(a, b) {
@@ -76,6 +89,13 @@ export default function Gate({ onPassed, onSkip }) {
     onPassedRef.current = onPassed;
     playRef.current = play;
   });
+
+  // Gets sound ready while the visitor looks at the gate, so the tap that
+  // turns it on doesn't freeze the page while the browser sets audio up
+  useEffect(() => {
+    const ready = setTimeout(prepareSound, 1000);
+    return () => clearTimeout(ready);
+  }, []);
 
   // Dragging always works: it is the visitor moving the card themselves.
   // With motion off, the card jumps instead of gliding, and the glow and

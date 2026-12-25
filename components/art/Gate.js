@@ -1,3 +1,4 @@
+import { memo } from "react";
 import Concourse, { vanish } from "./Concourse";
 import { Ink, Wash, far, round } from "./Sketch";
 import styles from "./Gate.module.css";
@@ -167,7 +168,7 @@ function CabinetFront({ x, main = false }) {
   );
 }
 
-export default function Gate() {
+function Gate() {
   return (
     <svg
       viewBox="0 0 1920 1080"
@@ -211,3 +212,8 @@ export default function Gate() {
     </svg>
   );
 }
+
+// Memoised: a big drawing that React can skip redrawing when the page around
+// it changes (for example as one scene hands over to the next), as long as
+// its props are the same
+export default memo(Gate);

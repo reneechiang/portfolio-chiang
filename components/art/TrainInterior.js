@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { art, stations } from "@/content/content";
 import { Ink, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./TrainInterior.module.css";
@@ -228,7 +229,7 @@ function WindowFrame({ id, x }) {
   );
 }
 
-export default function TrainInterior() {
+function TrainInterior() {
   return (
     <svg
       viewBox="0 0 1920 1080"
@@ -417,3 +418,8 @@ function warningChevrons(x) {
   for (let y = 256; y < 890; y += 14) d += `M${x + 2} ${y}L${x + 10} ${y + 8}L${x + 18} ${y}`;
   return d;
 }
+
+// Memoised: a big drawing that React can skip redrawing when the page around
+// it changes (for example as one scene hands over to the next), as long as
+// its props are the same
+export default memo(TrainInterior);
