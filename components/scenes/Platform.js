@@ -140,12 +140,14 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
     sound("doorOpen", { offset: 1.3, duration: 2.4, fadeOut: 0.8 });
   }, doorsOpen);
 
+  // The paper starts to close halfway through the view's move into the
+  // doorway, so it covers the view before the move ends, as at the gate
   const inDoorway = walkAboard(timeline, avatar, stopped + 1700);
   timeline
     .call(() => {
       camera.push(waapi.animate(stage, { transform: ["scale(1)", "scale(1.9)"], duration: 1000, ease: "inQuad" }));
     }, inDoorway - 200)
-    .call(onBoarded, inDoorway + 100);
+    .call(onBoarded, inDoorway + 300);
   return {
     revert() {
       timeline.revert();
