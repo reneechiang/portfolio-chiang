@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { memo, useLayoutEffect, useRef } from "react";
 import { art, stations } from "@/content/content";
 import { TrainIcon } from "./Pictograms";
 import Train, { trainStart } from "./Train";
@@ -358,7 +358,7 @@ function NextTrainScreen({ liveBoard }) {
 // train on its own layer between them: "back" is the track wall, "front" is
 // everything in front of the train except the screen door leaves, and "all"
 // (the default) is the whole platform with the train.
-export default function Platform({ trainIn = false, avatar = null, liveBoard = false, layer = "all" }) {
+function Platform({ trainIn = false, avatar = null, liveBoard = false, layer = "all" }) {
   const back = layer !== "front";
   const front = layer !== "back";
   const signRef = useRef(null);
@@ -595,3 +595,8 @@ export default function Platform({ trainIn = false, avatar = null, liveBoard = f
     </svg>
   );
 }
+
+// Memoised: a big drawing that React can skip redrawing when the page around
+// it changes (for example as one scene hands over to the next), as long as
+// its props are the same
+export default memo(Platform);

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { memo, useEffect } from "react";
 import { animate } from "animejs";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { Ink } from "./Sketch";
@@ -170,7 +170,7 @@ function sway(target, angle, duration) {
   }).seek(duration / 2);
 }
 
-export default function Avatar({ id = "avatar", pose = "back", frame = 1 }) {
+function Avatar({ id = "avatar", pose = "back", frame = 1 }) {
   const motion = useMotionAllowed();
 
   useEffect(() => {
@@ -199,3 +199,8 @@ export default function Avatar({ id = "avatar", pose = "back", frame = 1 }) {
     </g>
   );
 }
+
+// Memoised: a big drawing that React can skip redrawing when the page around
+// it changes (for example as one scene hands over to the next), as long as
+// its props are the same
+export default memo(Avatar);
