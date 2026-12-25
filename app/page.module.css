@@ -1,7 +1,30 @@
-/* The fare gate fills the screen. It must be on top of the page (unlike the
-   train's backdrop, which sits behind it) so the card can be grabbed; the
-   top bar lifts itself above it. */
-.gate {
+/* The intro (the fare gate, then the platform) fills the screen. It must be
+   on top of the page (unlike the train's backdrop, which sits behind it) so
+   the card can be grabbed; the top bar lifts itself above it. */
+.intro {
   position: fixed;
   inset: 0;
+}
+
+/* One intro screen, filling it, so the next can be drawn underneath */
+.screen {
+  position: absolute;
+  inset: 0;
+}
+
+/* A screen fading out over the one beneath it */
+.fading {
+  animation: fade-out 700ms ease-in-out forwards;
+}
+
+@keyframes fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* A wrapper that adds no box of its own, so the train and stations lay out
+   as if it weren't there */
+.contents {
+  display: contents;
 }

@@ -1,0 +1,129 @@
+/* Fills its parent and crops the scene to cover it, like the gate screen.
+   The stage is always 16:9, so the board's live text can be placed in the
+   scene's own 1920 by 1080 units, as percentages, and sized in cqw (100cqw
+   is the stage's width). */
+.screen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  container-type: size;
+}
+
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+  container-type: inline-size;
+  /* The view zooms toward the middle of the doorway. The browser keeps the
+     stage as one picture to scale, instead of redrawing it every frame. */
+  transform-origin: 50% calc(560 / 1080 * 100%);
+  will-change: transform;
+}
+
+/* The first train's time on the next-train board, right-aligned at
+   x = 576 in the board's top row (the board is drawn at x = 1676 and moved
+   1100 left), in the board's lettering */
+.due {
+  position: absolute;
+  right: calc(1344 / 1920 * 100%);
+  top: calc(60 / 1080 * 100%);
+  width: calc(140 / 1920 * 100%);
+  height: calc(32 / 1080 * 100%);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: calc(23 / 1920 * 100cqw);
+  line-height: calc(32 / 1920 * 100cqw);
+  color: var(--ink);
+}
+
+/* Every word of the countdown sits in the same spot; only one shows */
+.word {
+  position: absolute;
+  right: 0;
+  top: 0;
+  white-space: nowrap;
+}
+
+/* The track wall and the platform in front, stacked over each other */
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The train's layer: x 0 to 5120 in scene units, wide enough for the
+   whole train. The browser keeps it as one picture to slide. */
+.trainLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(5120 / 1920 * 100%);
+  height: 100%;
+  will-change: transform;
+}
+
+.trainLayer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The train's boarding doorway, which hides the door leaves as they slide
+   into the body */
+.doorway {
+  position: absolute;
+  overflow: hidden;
+}
+
+/* A door leaf on its own layer. Its outline may poke just past its box. */
+.leaf {
+  position: absolute;
+  will-change: transform;
+}
+
+.doorway .leaf {
+  top: 0;
+  width: 50%;
+  height: 100%;
+}
+
+.leaf svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* The avatar's layer. She shrinks toward her feet, near its bottom middle,
+   as she walks away. */
+.avatar {
+  position: absolute;
+  will-change: transform, opacity;
+  transform-origin: 50% calc(550 / 560 * 100%);
+}
+
+.avatar svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* Bottom left, like the gate's, styled like the platform signs */
+.skip {
+  position: absolute;
+  left: 1.25rem;
+  bottom: 1.25rem;
+  padding: 0.5rem 1.1rem;
+  border: none;
+  border-radius: 999px;
+  background: var(--sign-navy);
+  color: var(--sign-cream);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: 1rem;
+  cursor: pointer;
+}

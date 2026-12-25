@@ -23,8 +23,9 @@ const PADDLES_AT = 0.45;
 
 // After the card taps the reader: the reader's light flashes twice, the
 // paddles swing open around their hinges, and the view walks forward
-// through the gap as the scene fades out. Then onPassed is called. With
-// motion off, the paddles are simply open and onPassed is called at once.
+// through the gap. onPassed is called partway through the walk, so the next
+// scene can fade in while the view is still moving. With motion off, the
+// paddles are simply open and onPassed is called at once.
 // Returns the timeline, so it can be stopped if the scene goes away.
 function playGateOpen(stage, motion, onPassed) {
   const light = stage.querySelector("#gate-reader-light");
@@ -41,11 +42,11 @@ function playGateOpen(stage, motion, onPassed) {
 
   const flash = { to: 0.15, duration: 120 };
   const lit = { to: 1, duration: 120 };
-  return createTimeline({ onComplete: onPassed })
+  return createTimeline()
     .add(light, { opacity: [flash, lit, flash, lit] })
     .add(paddles, { ...open, duration: 700, ease: "outCubic" }, PADDLES_AT * 1000)
     .add(stage, { scale: 2.6, duration: 1500, ease: "inQuad" }, 1000)
-    .add(stage, { opacity: 0, duration: 600, ease: "linear" }, 1900);
+    .call(onPassed, 1700);
 }
 
 function overlaps(a, b) {

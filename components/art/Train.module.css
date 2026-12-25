@@ -1,0 +1,14 @@
+/* The car number above the windows, small and quiet */
+.carNumber {
+  font-family: var(--font-klee-one), cursive;
+  font-size: 18px;
+  font-weight: 600;
+  fill: var(--pencil);
+}
+
+/* The light catching the steel of a grab pole */
+.highlight {
+  stroke: var(--paper);
+  stroke-width: 2;
+  opacity: 0.8;
+}

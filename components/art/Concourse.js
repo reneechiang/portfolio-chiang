@@ -162,6 +162,62 @@ function Bank({ x }) {
   );
 }
 
+// Pastries for the bakery's glass case, each sitting on the tray line at y.
+// A croissant: a golden crescent with the curved lines of its rolled layers.
+function Croissant({ x, y }) {
+  const shape = `M${x - 17} ${y}Q${x - 15} ${y - 9} ${x - 8} ${y - 11}Q${x} ${y - 15} ${x + 8} ${y - 11}Q${x + 15} ${y - 9} ${x + 17} ${y}Q${x} ${y - 4} ${x - 17} ${y}Z`;
+  return (
+    <g>
+      <path d={shape} fill={colour("queue-orange")} opacity="0.85" />
+      <path d={shape} fill="none" className={product} />
+      <path
+        d={`M${x - 9} ${y - 2}Q${x - 11} ${y - 7} ${x - 8} ${y - 11}M${x} ${y - 3}V${y - 14}M${x + 9} ${y - 2}Q${x + 11} ${y - 7} ${x + 8} ${y - 11}`}
+        fill="none"
+        className={product}
+      />
+    </g>
+  );
+}
+
+// A pineapple bun: a round dome with the crackled sugar crust on top.
+function PineappleBun({ x, y }) {
+  const dome = `M${x - 15} ${y}Q${x - 15} ${y - 17} ${x} ${y - 17}Q${x + 15} ${y - 17} ${x + 15} ${y}Z`;
+  return (
+    <g>
+      <path d={dome} fill={colour("tile-skills")} />
+      <path d={dome} fill="none" className={product} />
+      <path
+        d={`M${x - 9} ${y - 12}L${x - 3} ${y - 6}M${x - 3} ${y - 16}L${x + 7} ${y - 6}M${x + 5} ${y - 16}L${x + 11} ${y - 10}M${x + 8} ${y - 15}L${x - 2} ${y - 5}M${x} ${y - 16}L${x - 10} ${y - 6}`}
+        fill="none"
+        className={product}
+        opacity="0.6"
+      />
+    </g>
+  );
+}
+
+// An egg tart: a fluted pastry shell with the yellow custard on top.
+function EggTart({ x, y }) {
+  const shell = `M${x - 15} ${y - 9}L${x - 11} ${y}H${x + 11}L${x + 15} ${y - 9}Z`;
+  return (
+    <g>
+      <path d={shell} fill={colour("queue-orange")} opacity="0.75" />
+      <ellipse cx={x} cy={y - 9} rx="15" ry="4.5" fill={colour("platform-yellow")} />
+      <path d={shell} fill="none" className={product} />
+      <ellipse cx={x} cy={y - 9} rx="15" ry="4.5" fill="none" className={product} />
+      {/* Flutes around the shell */}
+      <path
+        d={`M${x - 7} ${y - 7}V${y}M${x} ${y - 7}V${y}M${x + 7} ${y - 7}V${y}`}
+        fill="none"
+        className={product}
+        opacity="0.6"
+      />
+    </g>
+  );
+}
+
+const pastries = [PineappleBun, Croissant, EggTart];
+
 // A bakery: a menu board, loaves and buns on three shelves, and a glass case
 // of pastries at the front.
 function Bakery({ x }) {
@@ -197,16 +253,21 @@ function Bakery({ x }) {
           </Ink>
         </g>
       ))}
-      {/* Glass case of pastries, on a counter */}
+      {/* Glass case of pastries, on a counter: pineapple buns, croissants
+          and egg tarts on two trays */}
       <Wash>
         <rect x={x + 30} y="510" width="345" height="110" fill="var(--sky)" opacity="0.35" />
-        {[60, 105, 150, 195, 240, 285, 330].map((dx) => (
-          <ellipse key={dx} cx={x + dx} cy="548" rx="14" ry="7" fill="var(--queue-orange)" opacity="0.7" />
-        ))}
-        {[82, 127, 172, 217, 262, 307].map((dx) => (
-          <ellipse key={dx} cx={x + dx} cy="594" rx="14" ry="7" fill="var(--tile-skills)" />
-        ))}
       </Wash>
+      <Goods>
+        {[60, 105, 150, 195, 240, 285, 330].map((dx, i) => {
+          const Pastry = pastries[i % 3];
+          return <Pastry key={dx} x={x + dx} y={562} />;
+        })}
+        {[82, 127, 172, 217, 262, 307].map((dx, i) => {
+          const Pastry = pastries[(i + 2) % 3];
+          return <Pastry key={dx} x={x + dx} y={612} />;
+        })}
+      </Goods>
       <Ink>
         <rect x={x + 30} y="510" width="345" height="110" rx="6" />
         <path d={`M${x + 30} 570H${x + 375}`} className={far} />

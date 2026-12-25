@@ -175,12 +175,16 @@ export const art = {
     // Followed by the last station's name: "to Contact".
     towards: "to",
     nextTrains: ["3 min", "8 min"],
+    // The first train's time ticking down as the visitor waits
+    countdown: ["3 min", "2 min", "1 min", "Arriving"],
     // Shown until the board shows the visitor's local time.
     clockPlaceholder: "--:--",
     mindTheGap: "Please mind the gap",
     fireHose: "Fire hose",
     // Car 1, door 3: the label on the screen door
     doorNumber: "1-3",
+    // Painted on the side of each train car
+    carNumbers: ["1101", "1102"],
   },
   gate: {
     // The hanging sign above the fare gates
@@ -242,6 +246,9 @@ export const ui = {
   gate: {
     // The Wingyan card's button label at the fare gate
     card: "Tap your Wingyan card on the reader",
+    skip: "Skip intro",
+  },
+  platform: {
     skip: "Skip intro",
   },
   train: {

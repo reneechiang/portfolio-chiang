@@ -14,7 +14,7 @@ export default function GatePreview() {
   const { setHasRidden } = useHasRidden();
   const router = useRouter();
 
-  // Forgets that the gate was passed, so the home page starts there again
+  // Forgets that the intro was played, so the home page starts at the gate again
   function replay() {
     setHasRidden(false);
     router.push("/");
@@ -28,7 +28,7 @@ export default function GatePreview() {
           Reset
         </button>{" "}
         <button type="button" onClick={replay}>
-          Replay the gate on the home page
+          Replay the intro on the home page
         </button>
       </p>
       <div className={styles.scene}>
