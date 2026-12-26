@@ -87,14 +87,10 @@
   border: 1px dashed var(--pencil);
 }
 
-/* The train interior over the window views: the station outside is hidden */
+/* The train interior over the window views */
 .riding {
   position: relative;
   overflow: hidden;
-}
-
-.riding [data-station-view] {
-  display: none;
 }
 
 .layer {

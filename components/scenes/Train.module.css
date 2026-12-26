@@ -24,6 +24,36 @@
   inset: 0;
 }
 
+/* The view through the doorway, hidden once the doors shut */
+.doorwayView {
+  position: absolute;
+  will-change: opacity;
+}
+
+.doorwayView svg,
+.handle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+/* A hanging handle, swinging from its pivot on the rail */
+.handle {
+  position: absolute;
+  transform-origin: 50% calc(4 / 87 * 100%);
+  will-change: transform;
+}
+
+/* The light above each side of the doorway, dim until it blinks */
+.doorLight {
+  position: absolute;
+  border: 1.5px solid var(--ink);
+  border-radius: 50%;
+  background: var(--line-red);
+  opacity: 0.25;
+}
+
 /* The doorway, which hides the door leaves as they slide into the wall */
 .doorway {
   position: absolute;
@@ -111,9 +141,33 @@
   opacity: 0;
 }
 
-.stop:hover .light,
+.stop:not(:disabled):hover .light,
 .stop:focus-visible .light,
 .stop[aria-current] .light {
+  opacity: 1;
+}
+
+/* During a ride the stops can't be picked, and only the travelling light
+   shows: it starts at the station the train is leaving */
+.stop:disabled {
+  cursor: default;
+}
+
+.riding .stop[aria-current] .light {
+  opacity: 0;
+}
+
+.traveller {
+  position: absolute;
+  width: calc(13 / 1920 * 100cqw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--platform-yellow);
+  opacity: 0;
+}
+
+.riding .traveller {
   opacity: 1;
 }
 
