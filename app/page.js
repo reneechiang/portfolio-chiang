@@ -41,11 +41,12 @@ export default function Home() {
   const swapRef = useRef(null);
   // The station being shown, or null while on the train.
   const [station, setStation] = useState(null);
-  // The last station visited, so the train can put focus back on its stop.
-  const [cameFrom, setCameFrom] = useState(null);
+  // The station the train is at: the last one visited, or null at Wingyan,
+  // where the ride starts. Not saved: a reload starts at Wingyan.
+  const [at, setAt] = useState(null);
 
   function backToTrain() {
-    setCameFrom(station);
+    setAt(station);
     setStation(null);
   }
 
@@ -110,7 +111,7 @@ export default function Home() {
       ) : station ? (
         <Station id={station} onSelect={setStation} onBack={backToTrain} />
       ) : (
-        <Train onSelect={setStation} cameFrom={cameFrom} />
+        <Train onSelect={setStation} at={at} />
       )}
       {cover && (
         <div

@@ -1,43 +1,102 @@
-/* The card sits low on the screen, over the carriage floor, so the doors
-   and the route map display above them stay in view. */
-.page {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  min-height: calc(100vh - 4rem);
-  padding: 1.25rem 1.25rem 6vh;
-}
-
-/* The train interior fills the screen behind everything. z-index -1 keeps it
-   under the top bar and the card without giving them positions. */
-.backdrop {
+/* Fills the screen under the top bar and crops the scene to cover it, like
+   the gate and platform. The stage is always 16:9, so the stop buttons can
+   be placed in the scene's own 1920 by 1080 units, as percentages, and
+   sized in cqw (100cqw is the stage's width). */
+.screen {
   position: fixed;
   inset: 0;
-  z-index: -1;
+  overflow: hidden;
+  container-type: size;
 }
 
-.card {
+.stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100cqw, 100cqh * 16 / 9);
+  aspect-ratio: 16 / 9;
+  translate: -50% -50%;
+  container-type: inline-size;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}
+
+/* The avatar's layer */
+.avatar {
+  position: absolute;
+}
+
+.avatar svg {
+  display: block;
   width: 100%;
-  max-width: 52rem;
-  margin: 0 auto;
-  padding: 1.5rem 1.5rem 2rem;
-  border: 1px solid var(--pencil);
-  border-radius: 12px;
-  background: var(--paper);
+  height: 100%;
+  overflow: visible;
 }
 
-.card h1 {
-  font-size: 2.25rem;
+/* "Choose a stop" along the top of the display */
+.prompt {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-klee-one), cursive;
+  font-size: calc(17 / 1920 * 100cqw);
+  line-height: calc(30 / 1920 * 100cqw);
   text-align: center;
+  color: var(--pencil);
 }
 
-.intro {
-  margin: 0.5rem 0 2rem;
-  text-align: center;
+.stops {
+  list-style: none;
+}
+
+/* A stop's name, drawn on the display above its dot. The button covers
+   both, so either can be clicked. */
+.stop {
+  position: absolute;
+  display: flex;
+  justify-content: center;
+  padding: calc(10 / 1920 * 100cqw) 0 0;
+  border: none;
+  border-radius: calc(10 / 1920 * 100cqw);
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: calc(21 / 1920 * 100cqw);
+  line-height: calc(28 / 1920 * 100cqw);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.stop:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 0;
+}
+
+/* The stop's light, in the middle of its dot: on for the station the train
+   is at, and while a stop is pointed at or focused */
+.light {
+  position: absolute;
+  left: 50%;
+  top: var(--dot);
+  width: calc(13 / 1920 * 100cqw);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border-radius: 50%;
+  background: var(--platform-yellow);
+  opacity: 0;
+}
+
+.stop:hover .light,
+.stop:focus-visible .light,
+.stop[aria-current] .light {
+  opacity: 1;
 }
 
 @media print {
-  .backdrop {
+  .screen {
     display: none;
   }
 }

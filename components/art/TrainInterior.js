@@ -9,7 +9,8 @@ import styles from "./TrainInterior.module.css";
 // Drawn on a 1920 × 1080 canvas.
 //
 // Parts that move later have ids: #door-left and #door-right (inside #doors),
-// #handle-1 to #handle-10 (sway), #route-stop-<station> (light up),
+// #handle-1 to #handle-10 (sway), #route-map (the display above the doors,
+// whose stops are buttons laid over it by the train scene, at `routeStops`),
 // #window-left and #window-right (empty frames for the outside view) and
 // #avatar-spot (where the avatar stands).
 
@@ -41,9 +42,13 @@ const rightSeats = Array.from({ length: 6 }, (_, i) => 1280 + i * seatWidth);
 // The two seats nearest the door on the right are priority seats.
 const prioritySeats = rightSeats.slice(0, 2);
 
-// Route map stops, evenly spaced along the display.
-const stopGap = 108;
-const stopX = (i) => 690 + i * stopGap;
+// The route map display above the doors, big enough to read and click,
+// and its stops, evenly spaced along the line at `lineY`
+export const routeDisplay = { x: 604, y: 96, width: 712, height: 150 };
+const stopGap = 118;
+const stopX = (i) => 665 + i * stopGap;
+export const lineY = 212;
+export const routeStops = stations.map((station, i) => ({ id: station.id, x: stopX(i) }));
 
 // A strap and a rounded triangle handle, hanging from the rail at (x, 209).
 // The group's top is its pivot, so it can swing from there later.
@@ -265,7 +270,7 @@ function TrainInterior() {
         <path d="M1380 158H1520M1380 170H1600M1380 182H1560" className={far} />
 
         {/* Brackets holding the handrails up to the ceiling */}
-        <path d="M200 132V201M580 132V201M1340 132V201M1720 132V201" className={far} />
+        <path d="M200 132V201M540 132V201M1380 132V201M1720 132V201" className={far} />
       </Ink>
 
       {/* Windows on both sides of the doors, left empty */}
@@ -331,48 +336,44 @@ function TrainInterior() {
         ))}
       </g>
 
-      {/* Route map display above the doors: the Wingyan Line and its stops */}
+      {/* Route map display above the doors: the Wingyan Line and its stops.
+          The stops' names and lights are the train scene's buttons, laid
+          over this drawing. */}
       <g id="route-map">
-        <rect x="640" y="140" width="640" height="98" rx="12" fill="var(--paper)" />
+        <rect x="604" y="96" width="712" height="150" rx="14" fill="var(--paper)" />
         <Wash>
-          <rect x="652" y="150" width="616" height="78" rx="6" fill="var(--sky)" opacity="0.35" />
+          <rect x="616" y="108" width="688" height="126" rx="8" fill="var(--sky)" opacity="0.35" />
         </Wash>
         <Ink>
-          <rect x="640" y="140" width="640" height="98" rx="12" />
-          <rect x="652" y="150" width="616" height="78" rx="6" className={far} />
-          <path d={`M${stopX(0)} 206H${stopX(stations.length - 1)}`} stroke="var(--line-red)" strokeWidth="6" />
+          <rect x="604" y="96" width="712" height="150" rx="14" />
+          <rect x="616" y="108" width="688" height="126" rx="8" className={far} />
+          <path d={`M${stopX(0)} ${lineY}H${stopX(stations.length - 1)}`} stroke="var(--line-red)" strokeWidth="7" />
           {/* Small arrows between stops show the direction of travel */}
           {stations.slice(1).map((s, i) => (
             <path
               key={s.id}
-              d={`M${stopX(i) + 52} 201L${stopX(i) + 58} 206L${stopX(i) + 52} 211`}
+              d={`M${stopX(i) + 56} ${lineY - 5}L${stopX(i) + 62} ${lineY}L${stopX(i) + 56} ${lineY + 5}`}
               stroke="var(--paper)"
               strokeWidth="2"
             />
           ))}
         </Ink>
         {stations.map((station, i) => (
-          <g key={station.id} id={`route-stop-${station.id}`}>
-            <circle
-              cx={stopX(i)}
-              cy="206"
-              r="10"
-              fill="var(--paper)"
-              stroke="var(--line-red)"
-              strokeWidth="3"
-            />
-            {/* The stop's light, off until the train is heading there */}
-            <circle cx={stopX(i)} cy="206" r="5" fill="var(--platform-yellow)" opacity="0" />
-            <text x={stopX(i)} y="182" textAnchor="middle" className={styles.stopLabel}>
-              {station.name}
-            </text>
-          </g>
+          <circle
+            key={station.id}
+            cx={stopX(i)}
+            cy={lineY}
+            r="12"
+            fill="var(--paper)"
+            stroke="var(--line-red)"
+            strokeWidth="3"
+          />
         ))}
       </g>
 
       {/* Handrails over the benches, and the handles hanging from them */}
       <Ink>
-        <path d="M0 201H590M0 209H590M1330 201H1920M1330 209H1920" />
+        <path d="M0 201H560M0 209H560M1360 201H1920M1360 209H1920" />
         {handleXs.map((x, i) => (
           <Handle key={x} id={`handle-${i + 1}`} x={x} />
         ))}

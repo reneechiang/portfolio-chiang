@@ -16,16 +16,11 @@
   opacity: 0.8;
 }
 
-.stopLabel,
 .decal,
 .signLabel {
   font-family: var(--font-klee-one), cursive;
   font-weight: 600;
   fill: var(--ink);
-}
-
-.stopLabel {
-  font-size: 15px;
 }
 
 .decal {
