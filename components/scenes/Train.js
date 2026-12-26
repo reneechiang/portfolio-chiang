@@ -85,8 +85,10 @@ function placed({ x, y, width, height }) {
 //    map's light travels from stop to stop, and the handles swing back as
 //    the train sets off and forward as it brakes.
 //    On a ride of more than one stop, the stretches it passes take turns in
-//    the windows, sharing the time left once the station has gone evenly.
-// 3. onArrived is called as the train stops.
+//    the windows, sharing the time between the stations evenly.
+// 3. As it slows, the station it is heading for slides into the windows.
+//    Once stopped, the doors open on it, and after a moment onArrived is
+//    called.
 // The ride takes 3 seconds for one stop, half a second more for each stop
 // after that, and 5 seconds at most. Towards Contact the train moves to the
 // right as the avatar faces the doors, so the view slides left; back
@@ -108,8 +110,10 @@ function playRide({ stage, from, to, onArrived }) {
 
   const lights = stage.querySelectorAll("[data-door-light]");
   const leaves = stage.querySelectorAll("[data-leaf]");
-  const doorwayView = stage.querySelector("[data-doorway-view]");
-  const station = stage.querySelector("[data-station-strip]");
+  const leavingDoorway = stage.querySelector('[data-doorway-view="leaving"]');
+  const arrivingDoorway = stage.querySelector('[data-doorway-view="arriving"]');
+  const leaving = stage.querySelector('[data-station-strip="leaving"]');
+  const arriving = stage.querySelector('[data-station-strip="arriving"]');
   const strips = [...stage.querySelectorAll("[data-speed]")].filter((strip) => strip.dataset.speed > 0);
   const handles = stage.querySelectorAll("[data-handle]");
   const traveller = stage.querySelector("[data-traveller]");
@@ -121,17 +125,20 @@ function playRide({ stage, from, to, onArrived }) {
 
   const moves = [];
   const departs = 1500;
-  // How long the station takes to pass out of the windows
-  const stationLeaves = 1000;
+  // How long a station takes to pass out of the windows, or into them
+  const stationLeaves = 800;
+  const stationArrives = 800;
+  const arrives = departs + duration;
+  // Each door leaf's way into the wall
+  const openOf = (leaf) => (leaf.dataset.leaf === "door-left" ? "-100%" : "100%");
   const ride = { progress: 0 };
   const timeline = createTimeline()
     .add(lights, { opacity: [0.25, 1, 0.25, 1, 0.25], duration: 800, ease: "steps(1)" }, 0)
     .call(() => {
       leaves.forEach((leaf) => {
-        const open = leaf.dataset.leaf === "door-left" ? "-100%" : "100%";
         moves.push(
           waapi.animate(leaf, {
-            transform: [`translateX(${open})`, "translateX(0%)"],
+            transform: [`translateX(${openOf(leaf)})`, "translateX(0%)"],
             duration: 900,
             ease: "inOutSine",
           }),
@@ -141,12 +148,12 @@ function playRide({ stage, from, to, onArrived }) {
     .call(() => {
       // Shut: the door windows now look out on the station strip, which
       // can slide away
-      doorwayView.style.opacity = "0";
+      leavingDoorway.style.opacity = "0";
       handles.forEach((handle, i) => moves.push(swing(handle, duration, direction, i)));
       // The station slides out of the windows, speeding up, so the first
       // stretch has its turn too
       moves.push(
-        waapi.animate(station, {
+        waapi.animate(leaving, {
           transform: ["translateX(0%)", `translateX(${direction * 105}%)`],
           duration: stationLeaves,
           ease: "inQuad",
@@ -172,13 +179,38 @@ function playRide({ stage, from, to, onArrived }) {
       },
       departs,
     )
-    .call(onArrived, departs + duration);
+    // The station ahead slides in from where the scenery comes from, slowing
+    // to a stop with the train
+    .call(() => {
+      arriving.parentElement.style.opacity = "1";
+      moves.push(
+        waapi.animate(arriving, {
+          transform: [`translateX(${-direction * 105}%)`, "translateX(0%)"],
+          duration: stationArrives,
+          ease: "outQuad",
+        }),
+      );
+    }, arrives - stationArrives)
+    // Stopped: the doors open on the new station
+    .call(() => {
+      arrivingDoorway.style.opacity = "1";
+      leaves.forEach((leaf) => {
+        moves.push(
+          waapi.animate(leaf, {
+            transform: ["translateX(0%)", `translateX(${openOf(leaf)})`],
+            duration: 900,
+            ease: "inOutSine",
+          }),
+        );
+      });
+    }, arrives + 400)
+    .call(onArrived, arrives + 1800);
 
   // Each change of stretch: the wash rises, the next view swaps in at its
   // peak, and it clears. The views waiting their turn are see-through, but
   // already drawn, so swapping them costs nothing.
   passed.slice(1).forEach((next, i) => {
-    const swap = departs + stationLeaves + ((duration - stationLeaves) * (i + 1)) / passed.length;
+    const swap = departs + stationLeaves + ((duration - stationLeaves - stationArrives) * (i + 1)) / passed.length;
     const change = next === "tunnel" ? intoTunnel : intoDaylight;
     timeline
       .call(() => {
@@ -197,8 +229,9 @@ function playRide({ stage, from, to, onArrived }) {
     revert() {
       timeline.revert();
       moves.forEach((move) => (move.revert ? move.revert() : move.cancel()));
-      doorwayView.style.opacity = "";
-      station.style.transform = "";
+      leavingDoorway.style.opacity = "";
+      arrivingDoorway.style.opacity = "0";
+      arriving.parentElement.style.opacity = "0";
       traveller.style.left = "";
       strips.forEach((strip) => (strip.style.transform = ""));
     },
@@ -229,16 +262,23 @@ function swing(handle, duration, direction, i) {
 
 // Inside the carriage, behind the avatar as she stands at the doors. The
 // route map display above the doors is how to pick a stop: each stop on it
-// is a button, and picking one rides there, then `onSelect` shows that
-// station. `at` is the station the train is at (null at Wingyan, where the
-// ride starts), and focus goes back to its stop on returning. With motion
-// off, there is no ride: the station shows at once.
-export default function Train({ onSelect, at }) {
+// is a button, and picking one rides there, then calls `onArrive` with
+// that station once its doors are open. `at` is the station the train is at
+// (null at Wingyan, where the ride starts), and focus goes back to its stop
+// on returning. Picking the station the train is at, or any stop with
+// motion off, calls `onSelect` at once, without a ride.
+export default function Train({ onSelect, onArrive, at }) {
   const motion = useMotionAllowed();
   const pageRef = useRef(null);
   const stageRef = useRef(null);
   // The station being ridden to, or null while waiting
   const [heading, setHeading] = useState(null);
+  // The latest onArrive, kept in a ref so a new one (the page makes a new
+  // function each time it draws) doesn't restart a ride partway through
+  const onArriveRef = useRef(onArrive);
+  useEffect(() => {
+    onArriveRef.current = onArrive;
+  });
 
   useEffect(() => {
     if (!at) return;
@@ -251,10 +291,10 @@ export default function Train({ onSelect, at }) {
       stage: stageRef.current,
       from: at,
       to: heading,
-      onArrived: () => onSelect(heading),
+      onArrived: () => onArriveRef.current(heading),
     });
     return () => ride.revert();
-  }, [heading, at, onSelect]);
+  }, [heading, at]);
 
   function choose(id) {
     if (id === at || !motion) onSelect(id);
@@ -280,11 +320,19 @@ export default function Train({ onSelect, at }) {
         ))}
         <div className={styles.wash} style={placed(outsideBox)} data-wash />
         <StationView at={at} style={placed(outsideBox)} />
-        <div className={styles.doorwayView} style={placed(doorway)} data-doorway-view>
+        {heading && <StationView at={heading} arriving style={{ ...placed(outsideBox), opacity: 0 }} />}
+        <div className={styles.doorwayView} style={placed(doorway)} data-doorway-view="leaving">
           <svg viewBox={`0 0 ${doorway.width} ${doorway.height}`} aria-hidden="true" focusable="false">
             <DoorwayView at={at} />
           </svg>
         </div>
+        {heading && (
+          <div className={styles.doorwayView} style={{ ...placed(doorway), opacity: 0 }} data-doorway-view="arriving">
+            <svg viewBox={`0 0 ${doorway.width} ${doorway.height}`} aria-hidden="true" focusable="false">
+              <DoorwayView at={heading} />
+            </svg>
+          </div>
+        )}
         <div className={styles.layer}>
           <TrainInterior layered />
         </div>

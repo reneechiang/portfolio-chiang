@@ -33,7 +33,7 @@ export default function Home() {
   // Through the gate and waiting on the platform. Not saved: a reload
   // mid-intro starts again at the gate.
   const [atPlatform, setAtPlatform] = useState(false);
-  // The paper that briefly covers the screen between intro scenes:
+  // The paper that briefly covers the screen between scenes:
   // "closing" (fading in), "closed" (the scenes swap under it), "opening"
   // (fading away), or null when there is none
   const [cover, setCover] = useState(null);
@@ -111,7 +111,7 @@ export default function Home() {
       ) : station ? (
         <Station id={station} onSelect={setStation} onBack={backToTrain} />
       ) : (
-        <Train onSelect={setStation} at={at} />
+        <Train onSelect={setStation} onArrive={(id) => coverThen(() => setStation(id))} at={at} />
       )}
       {cover && (
         <div

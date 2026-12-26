@@ -498,12 +498,13 @@ for (let y = 10; y <= H; y += 20) stationTiles += `M0 ${y}H${outsideBox.width}`;
 // see it: the tile wall in its colour behind the screen doors' glass. Its
 // name is only across the doorway, where it matches the view through the
 // open doors and shows in the door windows once they shut. It is one strip,
-// in front of the scenery, so it can slide away as the train pulls out.
-export function StationView({ at, style }) {
+// in front of the scenery, so it can slide away as the train pulls out, or,
+// `arriving`, slide in as it pulls in.
+export function StationView({ at, style, arriving = false }) {
   const name = at ? stations.find((s) => s.id === at).name : art.platform.stationName;
   return (
     <div className={styles.outside} style={style} aria-hidden="true">
-      <div className={styles.station} data-station-strip>
+      <div className={styles.station} data-station-strip={arriving ? "arriving" : "leaving"}>
         <svg viewBox={`0 0 ${outsideBox.width} ${H}`} focusable="false">
           <rect x="0" y="0" width={outsideBox.width} height={H} fill="var(--paper)" />
           <Wash>
