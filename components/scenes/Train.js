@@ -44,6 +44,24 @@ const stretches = ["tunnel", "hillside", "tunnel", "harbour", "tunnel", "street"
 // starts, is just before it
 const placeOf = (id) => (id ? stations.findIndex((s) => s.id === id) : -1);
 
+// The views of the stretches passed riding from one station to another, in
+// the order they pass. Stretch i runs into station i, from the one before.
+function stretchesBetween(from, to) {
+  const start = placeOf(from);
+  const end = placeOf(to);
+  const passed = [];
+  if (end > start) for (let i = start + 1; i <= end; i++) passed.push(stretches[i]);
+  else for (let i = start; i > end; i--) passed.push(stretches[i]);
+  return passed;
+}
+
+// Changing from one stretch to the next, a wash covers the windows and the
+// next view swaps in under it: daylight floods in leaving a tunnel, and the
+// view darkens going into one. How long the wash takes to rise and to clear,
+// in ms.
+const intoDaylight = { colour: "var(--paper)", rise: 150, clear: 600 };
+const intoTunnel = { colour: "var(--ink)", rise: 250, clear: 300 };
+
 // Where the route map's travelling light starts from at Wingyan: the start
 // of the display, just before About
 const wingyanX = routeDisplay.x + 16;
@@ -63,9 +81,11 @@ function placed({ x, y, width, height }) {
 // 1. The lights above the doors blink, then the doors slide shut.
 // 2. The train pulls away, speeds up and slows down again (an ease in and
 //    out). Each layer of the view outside slides at its own speed, near ones
-//    fastest, the station first sliding away in front of it; the route
+//    fastest, after the station has slid away in front of it; the route
 //    map's light travels from stop to stop, and the handles swing back as
 //    the train sets off and forward as it brakes.
+//    On a ride of more than one stop, the stretches it passes take turns in
+//    the windows, sharing the time left once the station has gone evenly.
 // 3. onArrived is called as the train stops.
 // The ride takes 3 seconds for one stop, half a second more for each stop
 // after that, and 5 seconds at most. Towards Contact the train moves to the
@@ -93,11 +113,16 @@ function playRide({ stage, from, to, onArrived }) {
   const strips = [...stage.querySelectorAll("[data-speed]")].filter((strip) => strip.dataset.speed > 0);
   const handles = stage.querySelectorAll("[data-handle]");
   const traveller = stage.querySelector("[data-traveller]");
+  const views = stage.querySelectorAll("[data-view]");
+  const wash = stage.querySelector("[data-wash]");
+  const passed = stretchesBetween(from, to);
   const fromX = from ? routeStops[placeOf(from)].x : wingyanX;
   const toX = routeStops[placeOf(to)].x;
 
   const moves = [];
   const departs = 1500;
+  // How long the station takes to pass out of the windows
+  const stationLeaves = 1000;
   const ride = { progress: 0 };
   const timeline = createTimeline()
     .add(lights, { opacity: [0.25, 1, 0.25, 1, 0.25], duration: 800, ease: "steps(1)" }, 0)
@@ -118,6 +143,15 @@ function playRide({ stage, from, to, onArrived }) {
       // can slide away
       doorwayView.style.opacity = "0";
       handles.forEach((handle, i) => moves.push(swing(handle, duration, direction, i)));
+      // The station slides out of the windows, speeding up, so the first
+      // stretch has its turn too
+      moves.push(
+        waapi.animate(station, {
+          transform: ["translateX(0%)", `translateX(${direction * 105}%)`],
+          duration: stationLeaves,
+          ease: "inQuad",
+        }),
+      );
     }, departs)
     .add(
       ride,
@@ -133,16 +167,31 @@ function playRide({ stage, from, to, onArrived }) {
             const shift = direction > 0 ? along - TILE : -along;
             strip.style.transform = `translateX(${(shift / (TILE * 2)) * 100}%)`;
           }
-          // The station is close to the track, so it passes as fast as the
-          // nearest layer; it doesn't loop
-          const gone = 1400 * seconds;
-          station.style.transform = `translateX(${((direction * gone) / outsideBox.width) * 100}%)`;
           traveller.style.left = `${((fromX + (toX - fromX) * ride.progress) / 1920) * 100}%`;
         },
       },
       departs,
     )
     .call(onArrived, departs + duration);
+
+  // Each change of stretch: the wash rises, the next view swaps in at its
+  // peak, and it clears. The views waiting their turn are see-through, but
+  // already drawn, so swapping them costs nothing.
+  passed.slice(1).forEach((next, i) => {
+    const swap = departs + stationLeaves + ((duration - stationLeaves) * (i + 1)) / passed.length;
+    const change = next === "tunnel" ? intoTunnel : intoDaylight;
+    timeline
+      .call(() => {
+        wash.style.background = change.colour;
+        moves.push(
+          wash.animate(
+            [{ opacity: 0 }, { opacity: 1, offset: change.rise / (change.rise + change.clear) }, { opacity: 0 }],
+            { duration: change.rise + change.clear },
+          ),
+        );
+      }, swap - change.rise)
+      .call(() => views.forEach((view) => (view.style.opacity = view.dataset.view === next ? "" : "0")), swap);
+  });
 
   return {
     revert() {
@@ -212,9 +261,9 @@ export default function Train({ onSelect, at }) {
     else setHeading(id);
   }
 
-  // The stretch into the station being ridden to: ahead of `at` going
-  // towards Contact, or after the destination going back
-  const view = heading && stretches[placeOf(heading) + (placeOf(heading) > placeOf(at) ? 0 : 1)];
+  // The views the ride passes, each once, the first one showing. All are
+  // drawn as the ride starts, while the doors close.
+  const rideViews = heading ? [...new Set(stretchesBetween(at, heading))] : [];
 
   return (
     <main ref={pageRef} className={styles.screen}>
@@ -222,7 +271,14 @@ export default function Train({ onSelect, at }) {
       <div ref={stageRef} className={styles.stage}>
         {/* Outside, behind the carriage: the scenery while riding, the
             station in front of it, and the view through the doorway */}
-        {view && <WindowViews view={view} style={placed(outsideBox)} />}
+        {rideViews.map((view, i) => (
+          <WindowViews
+            key={view}
+            view={view}
+            style={{ ...placed(outsideBox), opacity: i === 0 ? undefined : 0 }}
+          />
+        ))}
+        <div className={styles.wash} style={placed(outsideBox)} data-wash />
         <StationView at={at} style={placed(outsideBox)} />
         <div className={styles.doorwayView} style={placed(doorway)} data-doorway-view>
           <svg viewBox={`0 0 ${doorway.width} ${doorway.height}`} aria-hidden="true" focusable="false">

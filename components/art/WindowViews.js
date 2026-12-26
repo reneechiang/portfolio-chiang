@@ -469,7 +469,7 @@ export const views = {
 // slide it.
 function WindowViews({ view, style }) {
   return (
-    <div className={styles.outside} style={style} aria-hidden="true">
+    <div className={styles.outside} style={style} aria-hidden="true" data-view={view}>
       {views[view].map(({ speed, Draw }, i) => (
         <div key={i} className={styles.strip} data-speed={speed}>
           <svg viewBox={`0 0 ${TILE * 2} ${H}`} preserveAspectRatio="none" focusable="false">

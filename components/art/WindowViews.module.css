@@ -1,7 +1,9 @@
-/* The box behind the windows, cropping the strips sliding through it */
+/* The box behind the windows, cropping the strips sliding through it. A
+   view waiting its turn on a ride is see-through, but kept drawn. */
 .outside {
   position: absolute;
   overflow: hidden;
+  will-change: opacity;
 }
 
 /* One layer: two tiles of 1600 units in a box 1460 wide. The browser keeps
