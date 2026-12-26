@@ -333,7 +333,13 @@ function TrainInterior({ at = null, leaves = true }) {
       <Wash>
         <rect x="0" y="0" width="1920" height="132" fill="var(--pencil)" opacity="0.12" />
         <rect x="0" y="912" width="1920" height="168" fill="var(--pencil)" opacity="0.28" />
-        <rect x="240" y="142" width="320" height="50" fill="var(--hills)" opacity="0.35" />
+        {/* The left advert: a harbour poster, hills and sea beside a panel
+            of writing */}
+        <rect x="240" y="142" width="230" height="44" fill="var(--sky)" opacity="0.5" />
+        <path d="M240 172Q270 154 300 166Q330 150 370 164Q410 152 470 168V192H240Z" fill="var(--hills)" opacity="0.35" />
+        <path d="M240 182Q280 170 320 180Q360 168 400 178L470 182V192H240Z" fill="var(--hills)" opacity="0.6" />
+        <rect x="240" y="184" width="230" height="8" fill="var(--sky)" opacity="0.8" />
+        <path d="M281 187V173L292 184Z" fill="var(--line-red)" opacity="0.7" />
         <rect x="1360" y="142" width="320" height="50" fill="var(--sky)" opacity="0.5" />
       </Wash>
       {lightPanels.map((x) => (
@@ -352,11 +358,17 @@ function TrainInterior({ at = null, leaves = true }) {
         {/* Advert frames in the curve above the windows */}
         <rect x="240" y="142" width="320" height="50" rx="3" />
         <rect x="1360" y="142" width="320" height="50" rx="3" />
-        <path d="M262 184Q300 156 340 176Q380 152 430 184M470 166A10 10 0 1 0 470.1 166" className={far} />
+        <g className={far}>
+          <path d="M240 172Q270 154 300 166Q330 150 370 164Q410 152 470 168M240 182Q280 170 320 180Q360 168 400 178L470 182" />
+          <circle cx="440" cy="155" r="7" />
+          {/* Towers along the shore, and a junk boat with a red sail */}
+          <path d="M332 184V170H340V184M344 184V164H352V184M356 184V172H363V184" />
+          <path d="M270 188H294L290 192H274ZM281 188V173L292 184" />
+          <path d="M470 142V192M482 156H546M482 166H536M482 176H542" />
+        </g>
+        <path d="M482 184H502" stroke="var(--line-red)" strokeWidth="2" />
         <path d="M1380 158H1520M1380 170H1600M1380 182H1560" className={far} />
 
-        {/* Brackets holding the handrails up to the ceiling */}
-        <path d="M200 132V201M540 132V201M1380 132V201M1720 132V201" className={far} />
       </Ink>
 
       {/* Windows on both sides of the doors, looking out on the station */}
