@@ -17,7 +17,9 @@
 }
 
 .decal,
-.signLabel {
+.signLabel,
+.wallName,
+.windowName {
   font-family: var(--font-klee-one), cursive;
   font-weight: 600;
   fill: var(--ink);
@@ -31,4 +33,15 @@
 .signLabel {
   font-size: 16px;
   fill: var(--sign-cream);
+}
+
+/* The station's name on the tile wall outside, through the doorway and
+   the side windows, smaller in the windows */
+.wallName {
+  font-size: 46px;
+}
+
+.windowName {
+  font-size: 30px;
+  opacity: 0.8;
 }

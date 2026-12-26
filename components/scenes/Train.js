@@ -1,6 +1,13 @@
 import { useEffect, useRef } from "react";
 import Avatar from "@/components/art/Avatar";
-import TrainInterior, { lineY, routeDisplay, routeStops } from "@/components/art/TrainInterior";
+import TrainInterior, {
+  DoorLeaf,
+  doorLeaves,
+  doorway,
+  lineY,
+  routeDisplay,
+  routeStops,
+} from "@/components/art/TrainInterior";
 import { stations, ui } from "@/content/content";
 import styles from "./Train.module.css";
 
@@ -44,7 +51,23 @@ export default function Train({ onSelect, at }) {
       <h1 className="visuallyHidden">{ui.ride.title}</h1>
       <div className={styles.stage}>
         <div className={styles.layer}>
-          <TrainInterior />
+          <TrainInterior at={at} leaves={false} />
+        </div>
+        {/* The door leaves, each on its own layer so it can slide, clipped
+            to the doorway so they disappear into the wall as they open.
+            While the train waits at a station they stand open. */}
+        <div className={styles.doorway} style={placed(doorway)}>
+          {doorLeaves.map((leaf, i) => (
+            <div
+              key={leaf.id}
+              className={styles.leaf}
+              style={{ left: `${i * 50}%`, transform: `translateX(${i === 0 ? -100 : 100}%)` }}
+            >
+              <svg viewBox={`${leaf.x} ${doorway.y} 200 ${doorway.height}`} aria-hidden="true" focusable="false">
+                <DoorLeaf {...leaf} />
+              </svg>
+            </div>
+          ))}
         </div>
         <div
           className={styles.avatar}
