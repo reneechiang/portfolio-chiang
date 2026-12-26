@@ -5,6 +5,7 @@ import WingyanCard from "@/components/art/WingyanCard";
 import ArrivalPreview from "./ArrivalPreview";
 import GatePreview from "./GatePreview";
 import PlatformPreview from "./PlatformPreview";
+import WindowViewsPreview from "./WindowViewsPreview";
 import styles from "./page.module.css";
 
 // A workbench for the art, only in `npm run dev`. Its labels are tools for
@@ -162,6 +163,9 @@ export default function ArtPreview() {
       <div className={styles.scene}>
         <TrainInterior />
       </div>
+
+      <h3>Between stations</h3>
+      <WindowViewsPreview />
     </main>
   );
 }

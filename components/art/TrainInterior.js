@@ -8,6 +8,10 @@ import styles from "./TrainInterior.module.css";
 // in the middle with a window and a steel bench on each side, floor below.
 // Drawn on a 1920 × 1080 canvas.
 //
+// The carriage is solid but for its windows and doorway, so the outside
+// view (components/art/WindowViews.js) can sit behind it. The station views
+// (marked data-station-view) cover the holes while the train is at a station,
+// and are hidden to show the outside while it rides.
 // The door leaves are drawn here only with `leaves` (for the art preview):
 // the train scene puts each `DoorLeaf` on its own layer, so it can slide.
 // Behind them, through the doorway, is the station the train is at (`at`,
@@ -44,6 +48,16 @@ const leftSeats = Array.from({ length: 6 }, (_, i) => 640 - (i + 1) * seatWidth)
 const rightSeats = Array.from({ length: 6 }, (_, i) => 1280 + i * seatWidth);
 // The two seats nearest the door on the right are priority seats.
 const prioritySeats = rightSeats.slice(0, 2);
+
+// A rounded rectangle as path commands, to cut holes with
+const roundedRect = (x, y, w, h, r) =>
+  `M${x + r} ${y}H${x + w - r}A${r} ${r} 0 0 1 ${x + w} ${y + r}V${y + h - r}A${r} ${r} 0 0 1 ${x + w - r} ${y + h}` +
+  `H${x + r}A${r} ${r} 0 0 1 ${x} ${y + h - r}V${y + r}A${r} ${r} 0 0 1 ${x + r} ${y}Z`;
+
+// The carriage, in solid paper, with holes for the side windows' glass and
+// the doorway: whatever is outside shows through them only
+const wall =
+  "M0 0H1920V1080H0Z" + roundedRect(244, 354, 372, 222, 24) + roundedRect(1304, 354, 372, 222, 24) + "M760 250H1160V900H760Z";
 
 // Mosaic tile joints on the wall seen through the doorway, smaller than
 // the platform's (the wall is further off), and on a window's view of it
@@ -94,16 +108,18 @@ export const doorway = { x: 760, y: 250, width: 400, height: 650 };
 export function DoorLeaf({ id, x, sealX }) {
   const rivets = [];
   for (let y = 372; y <= 648; y += 23) rivets.push(y);
+  const panel = `M${x} 250H${x + 200}V900H${x}Z` + roundedRect(x + 44, 366, 112, 288, 18);
   return (
     <g id={id}>
       <Ink>
-      <rect x={x} y="250" width="200" height="650" fill="var(--paper)" />
-      <rect x={x} y="250" width="200" height="650" fill="var(--pencil)" opacity="0.14" stroke="none" />
+      {/* The steel panel, with a hole where its window is */}
+      <path d={panel} fill="var(--paper)" fillRule="evenodd" />
+      <path d={panel} fill="var(--pencil)" fillRule="evenodd" opacity="0.14" stroke="none" />
       <rect x={x + 14} y="296" width="172" height="30" rx="3" fill="var(--platform-yellow)" opacity="0.75" stroke="none" />
       {/* Rubber seal where the two leaves meet */}
       <rect x={sealX} y="250" width="5" height="650" fill="var(--ink)" opacity="0.55" stroke="none" />
       <rect x={x + 34} y="356" width="132" height="308" rx="24" />
-      <rect x={x + 44} y="366" width="112" height="288" rx="18" fill="var(--sky)" fillOpacity="0.4" />
+      <rect x={x + 44} y="366" width="112" height="288" rx="18" fill="var(--sky)" fillOpacity="0.15" />
       {rivets.map((y) => (
         <g key={y}>
           <circle cx={x + 39} cy={y} r="1.6" />
@@ -131,7 +147,7 @@ export function DoorLeaf({ id, x, sealX }) {
 // station's colour with its name, high enough to show above the avatar.
 function DoorwayView({ name, tile }) {
   return (
-    <g>
+    <g data-station-view>
       <rect x="760" y="250" width="400" height="650" fill="var(--paper)" />
       <Wash>
         <rect x="760" y="250" width="400" height="60" fill="var(--pencil)" opacity="0.14" />
@@ -161,7 +177,7 @@ function DoorwayView({ name, tile }) {
 // name once along it. `x` is the window's left edge.
 function WindowView({ id, x, name, tile }) {
   return (
-    <g id={id} clipPath={`url(#${id}-glass)`}>
+    <g id={id} clipPath={`url(#${id}-glass)`} data-station-view>
       <clipPath id={`${id}-glass`}>
         <rect x={x + 14} y="354" width="372" height="222" rx="24" />
       </clipPath>
@@ -310,6 +326,9 @@ function Pole({ x, width = 14, top = 132, bottom = 900, sleeveTop = 360, sleeveB
 function WindowFrame({ x }) {
   return (
     <g>
+      {/* The glass: a faint sheen, and the carriage's lights reflected in it */}
+      <rect x={x + 14} y="354" width="372" height="222" rx="24" fill="var(--paper)" fillOpacity="0.12" stroke="none" />
+      <path d={`M${x + 70} 570L${x + 170} 396M${x + 104} 570L${x + 190} 420`} stroke="var(--paper)" strokeWidth="3" opacity="0.5" />
       <rect x={x} y="340" width="400" height="250" rx="34" />
       <rect x={x + 14} y="354" width="372" height="222" rx="24" />
       {/* The rail across the top of the glass */}
@@ -329,6 +348,8 @@ function TrainInterior({ at = null, leaves = true }) {
       aria-hidden="true"
       focusable="false"
     >
+      <path d={wall} fill="var(--paper)" fillRule="evenodd" />
+
       {/* Ceiling: a row of LED light panels, vent grilles, the edge to the wall */}
       <Wash>
         <rect x="0" y="0" width="1920" height="132" fill="var(--pencil)" opacity="0.12" />

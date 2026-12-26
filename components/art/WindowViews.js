@@ -1,0 +1,488 @@
+import { memo } from "react";
+import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import styles from "./WindowViews.module.css";
+
+// What the windows look out on between stations: a tunnel, or one of three
+// outdoor views (hillside, harbour, street corner). Each view is a stack of
+// layers, back to front, and each layer is a strip that repeats every
+// `TILE` units, so it can slide past the windows for as long as the ride
+// lasts. `speed` is how fast a layer passes at full speed, in units a
+// second: far layers slowly, near ones fast (0 stays still).
+//
+// The views sit behind the carriage wall, which has holes for the windows,
+// so one box covers the side windows and the door windows: `outsideBox`,
+// in scene units. Drawings use the box's own units, 0 to TILE across and
+// 0 to H down (scene y = 340 + y).
+
+export const TILE = 1600;
+const H = 324;
+export const outsideBox = { x: 230, y: 340, width: 1460, height: H };
+
+// A smooth line of hills that ends where it started, so tiles join without a
+// seam: one bump per height, evenly spaced. `fill` closes it down to
+// `bottom`.
+function ridge(heights, bottom) {
+  const n = heights.length;
+  const step = TILE / n;
+  const mid = (a, b) => round((a + b) / 2);
+  let line = `M0 ${mid(heights[n - 1], heights[0])}`;
+  heights.forEach((h, i) => {
+    line += `Q${round((i + 0.5) * step)} ${h} ${round((i + 1) * step)} ${mid(h, heights[(i + 1) % n])}`;
+  });
+  return { line, fill: `${line}V${bottom}H0Z` };
+}
+
+function heights(random, count, low, high) {
+  return Array.from({ length: count }, () => round(low + random() * (high - low)));
+}
+
+// Evenly spaced x positions across one tile
+const every = (gap, start = 0) => Array.from({ length: Math.round(TILE / gap) }, (_, i) => start + i * gap);
+
+// Lines across the tile, one per x
+const verticals = (xs, top, bottom) => xs.map((x) => `M${x} ${top}V${bottom}`).join("");
+
+const sky = <rect x="0" y="0" width={TILE} height={H} fill="var(--sky)" opacity="0.75" />;
+
+// ---- Tunnel ----------------------------------------------------------------
+
+const tunnelRandom = seededRandom(31);
+const stains = Array.from({ length: 9 }, () => ({
+  x: round(tunnelRandom() * TILE),
+  y: round(130 + tunnelRandom() * 120),
+  rx: round(30 + tunnelRandom() * 60),
+}));
+// Cables sag between hangers spaced every 320 units
+function cable(y) {
+  return every(320)
+    .map((x) => `M${x} ${y}Q${x + 160} ${y + 12} ${x + 320} ${y}`)
+    .join("");
+}
+
+function TunnelBase() {
+  return (
+    <>
+      <rect x="0" y="0" width={TILE} height={H} fill="var(--pencil)" opacity="0.7" />
+      <rect x="0" y="0" width={TILE} height={H} fill="var(--ink)" opacity="0.18" />
+    </>
+  );
+}
+
+function TunnelWall() {
+  return (
+    <>
+      <Wash>
+        {stains.map((s, i) => (
+          <ellipse key={i} cx={s.x} cy={s.y} rx={s.rx} ry={round(s.rx / 3)} fill="var(--ink)" opacity="0.12" />
+        ))}
+        <rect x="0" y="262" width={TILE} height={H - 262} fill="var(--ink)" opacity="0.2" />
+      </Wash>
+      <Ink className={far}>
+        {/* Joints between the tunnel's lining rings, and the walkway edge */}
+        <path d={verticals(every(160), 0, 262)} opacity="0.7" />
+        <path d={`M0 250H${TILE}M0 262H${TILE}`} />
+      </Ink>
+      <Ink>
+        <path d={cable(70) + cable(86) + cable(102)} />
+        <path d={verticals(every(320), 58, 104)} />
+      </Ink>
+    </>
+  );
+}
+
+// Lamps along the wall, each with a soft pool of light round it
+function TunnelLights() {
+  return (
+    <>
+      <Wash>
+        {every(800, 200).map((x) => (
+          <ellipse key={x} cx={x + 35} cy="36" rx="130" ry="44" fill="var(--platform-yellow)" opacity="0.4" />
+        ))}
+      </Wash>
+      <Ink>
+        {every(800, 200).map((x) => (
+          <rect key={x} x={x} y="30" width="70" height="12" rx="4" fill="var(--sign-cream)" />
+        ))}
+      </Ink>
+    </>
+  );
+}
+
+// ---- Hillside --------------------------------------------------------------
+
+const hillRandom = seededRandom(5);
+const mountains = ridge(heights(hillRandom, 5, 60, 115), H);
+const slopes = ridge(heights(hillRandom, 7, 125, 175), H);
+const trees = Array.from({ length: 26 }, () => {
+  const x = round(hillRandom() * TILE);
+  return { x, y: round(178 + hillRandom() * 40), r: round(8 + hillRandom() * 8) };
+});
+// White residential towers in clusters, rising from behind the slopes
+const towers = [];
+for (const cluster of [80, 560, 1080]) {
+  let x = cluster + round(hillRandom() * 60);
+  for (let i = 0; i < 3; i++) {
+    const width = round(48 + hillRandom() * 22);
+    towers.push({ x, width, top: round(36 + hillRandom() * 80) });
+    x += width + round(10 + hillRandom() * 30);
+  }
+}
+const towerBottom = 250;
+
+function HillsideSky() {
+  return (
+    <>
+      {sky}
+      <Wash>
+        <path d={mountains.fill} fill="var(--pencil)" opacity="0.18" />
+        <path d={mountains.fill} fill="var(--hills)" opacity="0.25" />
+        {/* Mist along the foot of the mountains */}
+        <rect x="0" y="112" width={TILE} height="40" fill="var(--paper)" opacity="0.5" />
+      </Wash>
+      <Ink className={far}>
+        <path d={mountains.line} opacity="0.6" />
+      </Ink>
+    </>
+  );
+}
+
+function HillsideSlopes() {
+  return (
+    <>
+      <Wash>
+        <path d={slopes.fill} fill="var(--hills)" opacity="0.55" />
+        {trees.map((t, i) => (
+          <circle key={i} cx={t.x} cy={t.y} r={t.r} fill="var(--hills)" opacity="0.6" />
+        ))}
+      </Wash>
+      <Ink className={far}>
+        <path d={slopes.line} />
+        {trees.map((t, i) => (
+          <path key={i} d={`M${t.x - t.r} ${t.y}A${t.r} ${t.r} 0 0 1 ${t.x + t.r} ${t.y}`} />
+        ))}
+      </Ink>
+    </>
+  );
+}
+
+function HillsideTowers() {
+  return (
+    <>
+      {towers.map((t, i) => (
+        <rect key={i} x={t.x} y={t.top} width={t.width} height={towerBottom - t.top} fill="var(--paper)" />
+      ))}
+      <Wash>
+        {towers.map((t, i) => (
+          <rect key={i} x={t.x + t.width * 0.6} y={t.top} width={t.width * 0.4} height={towerBottom - t.top} fill="var(--pencil)" opacity="0.15" />
+        ))}
+      </Wash>
+      <Ink className={far}>
+        {towers.map((t, i) => {
+          // A floor every 12 units, and the line down the middle of each block
+          let floors = "";
+          for (let y = t.top + 12; y < towerBottom; y += 12) floors += `M${t.x + 6} ${y}H${t.x + t.width - 6}`;
+          return (
+            <g key={i}>
+              <rect x={t.x} y={t.top} width={t.width} height={towerBottom - t.top} />
+              <rect x={t.x + t.width / 2 - 8} y={t.top - 10} width="16" height="10" />
+              <path d={floors + `M${t.x + t.width / 2} ${t.top}V${towerBottom}`} opacity="0.7" />
+            </g>
+          );
+        })}
+      </Ink>
+    </>
+  );
+}
+
+// Close to the track: overhead line masts and a low fence on a grassy bank
+function Trackside() {
+  return (
+    <>
+      <Wash>
+        <rect x="0" y="282" width={TILE} height={H - 282} fill="var(--hills)" opacity="0.5" />
+      </Wash>
+      <Ink>
+        <path d={`M0 290H${TILE}M0 300H${TILE}` + verticals(every(100), 284, 314)} />
+        {every(800, 380).map((x) => (
+          <g key={x}>
+            <rect x={x} y="0" width="12" height={H} fill="var(--paper)" />
+            <path d={`M${x - 60} 22H${x + 12}M${x - 60} 22L${x} 52`} />
+          </g>
+        ))}
+      </Ink>
+    </>
+  );
+}
+
+// ---- Harbour ---------------------------------------------------------------
+
+const harbourRandom = seededRandom(17);
+const farHills = ridge(heights(harbourRandom, 4, 70, 120), 160);
+const skyline = [];
+for (const cluster of [120, 700, 1180]) {
+  let x = cluster;
+  for (let i = 0; i < 8; i++) {
+    const width = round(14 + harbourRandom() * 18);
+    skyline.push({ x, width, top: round(150 - 20 - harbourRandom() * 55) });
+    x += width + round(harbourRandom() * 6);
+  }
+}
+const waterLine = 150;
+const waves = Array.from({ length: 40 }, () => ({
+  x: round(harbourRandom() * TILE),
+  y: round(waterLine + 16 + harbourRandom() * 110),
+  w: round(14 + harbourRandom() * 30),
+}));
+
+function HarbourSky() {
+  return (
+    <>
+      {sky}
+      <Wash>
+        <path d={farHills.fill} fill="var(--hills)" opacity="0.3" />
+        {skyline.map((b, i) => (
+          <rect key={i} x={b.x} y={b.top} width={b.width} height={waterLine - b.top} fill="var(--paper)" opacity="0.8" />
+        ))}
+      </Wash>
+      <Ink className={far}>
+        <path d={farHills.line} opacity="0.6" />
+        {skyline.map((b, i) => (
+          <rect key={i} x={b.x} y={b.top} width={b.width} height={waterLine - b.top} opacity="0.6" />
+        ))}
+      </Ink>
+    </>
+  );
+}
+
+// A junk with red battened sails, and a two-deck ferry
+function HarbourWater() {
+  return (
+    <>
+      <Wash>
+        <rect x="0" y={waterLine} width={TILE} height={H - waterLine} fill="var(--sky)" opacity="0.9" />
+        <rect x="0" y={waterLine} width={TILE} height="10" fill="var(--paper)" opacity="0.5" />
+        <path d="M340 148L362 108L384 148ZM370 148L390 96L414 148Z" fill="var(--line-red)" opacity="0.7" />
+        <rect x="1060" y="146" width="150" height="16" fill="var(--hills)" opacity="0.7" />
+      </Wash>
+      <Ink className={far}>
+        {waves.map((w, i) => (
+          <path key={i} d={`M${w.x} ${w.y}H${w.x + w.w}`} />
+        ))}
+      </Ink>
+      <Ink>
+        {/* The junk: hull, mast and the battens across its sails */}
+        <path d="M320 150H430L420 164H332ZM362 108V150M390 96V150" />
+        <path d="M340 148L362 108L384 148ZM370 148L390 96L414 148ZM350 132H378M346 140H382M378 120H402M376 132H406" />
+        {/* The ferry: hull, two decks of windows and a funnel */}
+        <path d="M1050 146H1220L1208 168H1062Z" />
+        <rect x="1070" y="120" width="130" height="26" fill="var(--paper)" />
+        <rect x="1090" y="102" width="86" height="18" fill="var(--paper)" />
+        <path d={verticals([1084, 1100, 1116, 1132, 1148, 1164, 1180], 126, 138) + verticals([1104, 1120, 1136, 1152], 106, 116)} />
+        <rect x="1180" y="88" width="10" height="14" fill="var(--line-red)" />
+      </Ink>
+    </>
+  );
+}
+
+// The promenade railing close to the track, with a lamp post now and then
+function Promenade() {
+  return (
+    <>
+      <Wash>
+        <rect x="0" y="296" width={TILE} height={H - 296} fill="var(--pencil)" opacity="0.25" />
+      </Wash>
+      <Ink>
+        <path d={`M0 250H${TILE}M0 274H${TILE}M0 296H${TILE}` + verticals(every(110), 250, 296)} />
+        {every(800, 520).map((x) => (
+          <g key={x}>
+            <rect x={x} y="70" width="8" height="226" fill="var(--paper)" />
+            <path d={`M${x + 4} 76Q${x + 4} 58 ${x + 30} 58`} />
+            <rect x={x + 24} y="58" width="18" height="12" rx="3" fill="var(--sign-cream)" />
+          </g>
+        ))}
+      </Ink>
+    </>
+  );
+}
+
+// ---- Street corner ---------------------------------------------------------
+
+const streetRandom = seededRandom(23);
+const farTowers = Array.from({ length: 14 }, (_, i) => {
+  const width = round(30 + streetRandom() * 30);
+  return { x: round(i * (TILE / 14) + streetRandom() * 40), width, top: round(20 + streetRandom() * 90) };
+});
+// Old shophouses wall to wall, each a little different: a soft colour,
+// rows of balconies, an awning over the shop, and some a hanging sign
+const tones = [
+  ["var(--pencil)", 0.15],
+  ["var(--line-red)", 0.2],
+  ["var(--hills)", 0.3],
+  ["var(--sky)", 0.5],
+  ["var(--platform-yellow)", 0.25],
+];
+const shophouses = [];
+for (let x = 0; x < TILE; ) {
+  const width = Math.min(round(150 + streetRandom() * 80), TILE - x);
+  shophouses.push({
+    x,
+    width,
+    top: round(50 + streetRandom() * 40),
+    tone: tones[shophouses.length % tones.length],
+    sign: streetRandom() < 0.6,
+  });
+  x += width;
+}
+const street = 300;
+
+function StreetSky() {
+  return (
+    <>
+      {sky}
+      {farTowers.map((t, i) => (
+        <rect key={i} x={t.x} y={t.top} width={t.width} height={160 - t.top} fill="var(--paper)" opacity="0.7" />
+      ))}
+      <Ink className={far}>
+        {farTowers.map((t, i) => (
+          <rect key={i} x={t.x} y={t.top} width={t.width} height={160 - t.top} opacity="0.5" />
+        ))}
+      </Ink>
+    </>
+  );
+}
+
+function Shophouses() {
+  return (
+    <>
+      {shophouses.map((b) => (
+        <rect key={b.x} x={b.x} y={b.top} width={b.width} height={street - b.top} fill="var(--paper)" />
+      ))}
+      <Wash>
+        {shophouses.map((b) => (
+          <g key={b.x}>
+            <rect x={b.x} y={b.top} width={b.width} height={street - b.top} fill={b.tone[0]} opacity={b.tone[1]} />
+            <path d={`M${b.x + 8} 252H${b.x + b.width - 8}L${b.x + b.width - 18} 266H${b.x + 18}Z`} fill="var(--line-red)" opacity="0.45" />
+            {b.sign && (
+              <rect x={b.x + b.width - 34} y="120" width="22" height="96" rx="3" fill="var(--sign-navy)" opacity="0.55" />
+            )}
+          </g>
+        ))}
+        <rect x="0" y={street} width={TILE} height={H - street} fill="var(--pencil)" opacity="0.3" />
+      </Wash>
+      <Ink className={far}>
+        {shophouses.map((b) => {
+          // A balcony rail on every floor, and windows between the floors
+          let floors = "";
+          for (let y = b.top + 34; y < 240; y += 40) {
+            floors += `M${b.x + 6} ${y}H${b.x + b.width - 6}`;
+            for (let x = b.x + 22; x < b.x + b.width - 30; x += 34) floors += `M${x} ${y - 26}V${y - 8}`;
+          }
+          return (
+            <g key={b.x}>
+              <path d={`M${b.x} ${street}V${b.top}H${b.x + b.width}V${street}`} />
+              <path d={floors} />
+              <path d={`M${b.x + 8} 252H${b.x + b.width - 8}L${b.x + b.width - 18} 266H${b.x + 18}Z`} />
+              {b.sign && <rect x={b.x + b.width - 34} y="120" width="22" height="96" rx="3" />}
+            </g>
+          );
+        })}
+        <path d={`M0 ${street}H${TILE}`} />
+      </Ink>
+    </>
+  );
+}
+
+// A double-deck tram under its overhead wire
+function Tram() {
+  const x = 600;
+  return (
+    <>
+      <rect x={x} y="150" width="280" height="146" rx="10" fill="var(--paper)" />
+      <Wash>
+        <rect x={x} y="150" width="280" height="146" rx="10" fill="var(--hills)" opacity="0.65" />
+        <rect x={x} y="206" width="280" height="12" fill="var(--sign-cream)" opacity="0.9" />
+      </Wash>
+      <Ink>
+        <path d={`M0 110H${TILE}`} className={far} />
+        <path d={`M${x + 200} 150L${x + 140} 110`} />
+        <rect x={x} y="150" width="280" height="146" rx="10" />
+        <path d={`M${x} 206H${x + 280}M${x} 218H${x + 280}`} />
+        {/* Windows: a row on each deck */}
+        {[0, 1, 2, 3, 4, 5].map((i) => (
+          <g key={i}>
+            <rect x={x + 14 + i * 44} y="164" width="34" height="30" rx="4" fill="var(--sky)" fillOpacity="0.6" />
+            <rect x={x + 14 + i * 44} y="228" width="34" height="34" rx="4" fill="var(--sky)" fillOpacity="0.6" />
+          </g>
+        ))}
+        <path d={`M${x + 30} 296V304M${x + 250} 296V304`} strokeWidth="6" />
+      </Ink>
+    </>
+  );
+}
+
+// Street lamps and a kerbside railing, close to the track
+function Kerbside() {
+  return (
+    <Ink>
+      <path d={`M0 290H${TILE}` + verticals(every(80), 290, H)} />
+      {every(800, 180).map((x) => (
+        <g key={x}>
+          <rect x={x} y="40" width="8" height={H - 40} fill="var(--paper)" />
+          <path d={`M${x + 4} 46Q${x + 4} 28 ${x - 24} 28`} />
+          <rect x={x - 40} y="26" width="20" height="10" rx="3" fill="var(--sign-cream)" />
+        </g>
+      ))}
+    </Ink>
+  );
+}
+
+export const views = {
+  tunnel: [
+    { speed: 0, Draw: TunnelBase },
+    { speed: 1500, Draw: TunnelWall },
+    { speed: 1500, Draw: TunnelLights },
+  ],
+  hillside: [
+    { speed: 40, Draw: HillsideSky },
+    { speed: 160, Draw: HillsideSlopes },
+    { speed: 420, Draw: HillsideTowers },
+    { speed: 1400, Draw: Trackside },
+  ],
+  harbour: [
+    { speed: 40, Draw: HarbourSky },
+    { speed: 150, Draw: HarbourWater },
+    { speed: 1400, Draw: Promenade },
+  ],
+  street: [
+    { speed: 60, Draw: StreetSky },
+    { speed: 320, Draw: Shophouses },
+    { speed: 700, Draw: Tram },
+    { speed: 1400, Draw: Kerbside },
+  ],
+};
+
+// One view, placed over the windows. Each layer is its own strip, two tiles
+// wide (drawn three times, so drawings that cross a tile's edge carry on
+// into the next): sliding it by one tile, half its width, lands on the same
+// picture, so it can loop. Its `data-speed` tells the ride how fast to
+// slide it.
+function WindowViews({ view, style }) {
+  return (
+    <div className={styles.outside} style={style} aria-hidden="true">
+      {views[view].map(({ speed, Draw }, i) => (
+        <div key={i} className={styles.strip} data-speed={speed}>
+          <svg viewBox={`0 0 ${TILE * 2} ${H}`} preserveAspectRatio="none" focusable="false">
+            {[-TILE, 0, TILE].map((offset) => (
+              <g key={offset} transform={`translate(${offset} 0)`}>
+                <Draw />
+              </g>
+            ))}
+          </svg>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// Memoised: React leaves the drawing alone while its view stays the same
+export default memo(WindowViews);

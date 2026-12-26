@@ -1,0 +1,22 @@
+/* The box behind the windows, cropping the strips sliding through it */
+.outside {
+  position: absolute;
+  overflow: hidden;
+}
+
+/* One layer: two tiles of 1600 units in a box 1460 wide. The browser keeps
+   it as one picture to slide. */
+.strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(3200 / 1460 * 100%);
+  height: 100%;
+  will-change: transform;
+}
+
+.strip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
