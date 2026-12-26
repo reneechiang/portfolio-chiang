@@ -495,18 +495,12 @@ for (let x = 10; x <= outsideBox.width; x += 20) stationTiles += `M${x} 0V${H}`;
 for (let y = 10; y <= H; y += 20) stationTiles += `M0 ${y}H${outsideBox.width}`;
 
 // The station the train is at (`at`, or null for Wingyan), as the windows
-// see it: the tile wall in its colour behind the screen doors' glass, with
-// its name in each side window and across the doorway. It is one strip, in
-// front of the scenery, so it can slide away as the train pulls out.
+// see it: the tile wall in its colour behind the screen doors' glass. Its
+// name is only across the doorway, where it matches the view through the
+// open doors and shows in the door windows once they shut. It is one strip,
+// in front of the scenery, so it can slide away as the train pulls out.
 export function StationView({ at, style }) {
   const name = at ? stations.find((s) => s.id === at).name : art.platform.stationName;
-  // Scene x 430 and 1490 (the side windows) and 960 (the doorway), in the
-  // box's own units
-  const names = [
-    { x: 200, y: 116, className: styles.windowName },
-    { x: 1260, y: 116, className: styles.windowName },
-    { x: 730, y: 80, className: styles.doorName },
-  ];
   return (
     <div className={styles.outside} style={style} aria-hidden="true">
       <div className={styles.station} data-station-strip>
@@ -521,11 +515,10 @@ export function StationView({ at, style }) {
                 screen door outside the train doors */}
             <path d={verticals([130, 270, 560, 900, 1190, 1330], 0, H)} />
           </Ink>
-          {names.map((n) => (
-            <text key={n.x} x={n.x} y={n.y} textAnchor="middle" className={n.className}>
-              {name}
-            </text>
-          ))}
+          {/* Centred on the doorway, at scene (960, 420) */}
+          <text x="730" y="80" textAnchor="middle" className={styles.doorName}>
+            {name}
+          </text>
         </svg>
       </div>
     </div>

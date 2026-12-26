@@ -37,20 +37,10 @@
   height: 100%;
 }
 
-/* The station's name on its tile wall: big across the doorway, smaller in
-   the side windows */
-.windowName,
+/* The station's name on its tile wall, across the doorway */
 .doorName {
   font-family: var(--font-klee-one), cursive;
   font-weight: 600;
-  fill: var(--ink);
-}
-
-.windowName {
-  font-size: 30px;
-  opacity: 0.8;
-}
-
-.doorName {
   font-size: 46px;
+  fill: var(--ink);
 }
