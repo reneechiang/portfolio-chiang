@@ -86,3 +86,14 @@
   width: 22rem;
   border: 1px dashed var(--pencil);
 }
+
+/* The train interior over the window views */
+.riding {
+  position: relative;
+  overflow: hidden;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+}

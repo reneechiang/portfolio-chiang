@@ -33,7 +33,7 @@ export default function Home() {
   // Through the gate and waiting on the platform. Not saved: a reload
   // mid-intro starts again at the gate.
   const [atPlatform, setAtPlatform] = useState(false);
-  // The paper that briefly covers the screen between intro scenes:
+  // The paper that briefly covers the screen between scenes:
   // "closing" (fading in), "closed" (the scenes swap under it), "opening"
   // (fading away), or null when there is none
   const [cover, setCover] = useState(null);
@@ -41,11 +41,12 @@ export default function Home() {
   const swapRef = useRef(null);
   // The station being shown, or null while on the train.
   const [station, setStation] = useState(null);
-  // The last station visited, so the train can put focus back on its stop.
-  const [cameFrom, setCameFrom] = useState(null);
+  // The station the train is at: the last one visited, or null at Wingyan,
+  // where the ride starts. Not saved: a reload starts at Wingyan.
+  const [at, setAt] = useState(null);
 
   function backToTrain() {
-    setCameFrom(station);
+    setAt(station);
     setStation(null);
   }
 
@@ -110,7 +111,7 @@ export default function Home() {
       ) : station ? (
         <Station id={station} onSelect={setStation} onBack={backToTrain} />
       ) : (
-        <Train onSelect={setStation} cameFrom={cameFrom} />
+        <Train onSelect={setStation} onArrive={(id) => coverThen(() => setStation(id))} at={at} />
       )}
       {cover && (
         <div

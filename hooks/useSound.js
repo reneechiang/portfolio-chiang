@@ -8,6 +8,8 @@ const FILES = {
   mindTheGap: "/sounds/mindthegap.mp3",
   chime: "/sounds/doorchime.mp3",
   doorOpen: "/sounds/dooropen.mp3",
+  hum: "/sounds/carriagehum.mp3",
+  tunnel: "/sounds/tunnelwhoosh.mp3",
 };
 
 // Seconds each sound fades in and out over, so nothing clicks
@@ -17,7 +19,8 @@ const FADE = 0.15;
 // page. Making the context takes the browser a moment, so prepareSound()
 // makes it early, while nothing is happening; it starts paused, because
 // browsers only let audio play after a click or tap. The first press on the
-// card calls unlockSound(), which loads the files and lets it play.
+// card, or on a stop for a visitor who starts on the train, calls
+// unlockSound(), which loads the files and lets it play.
 let context = null;
 const buffers = {};
 
@@ -41,8 +44,10 @@ export function unlockSound() {
 // the start and out at the end. Options play part of the file: from
 // `offset` seconds in, for `duration` seconds, at `level` (0 to 1) of the
 // volume, fading in over the first `fadeIn` seconds and out over the last
-// `fadeOut`. Returns a function that stops it early, with a short fade.
-function playAt(name, volume, delay, { offset = 0, duration, level = 1, fadeIn = FADE, fadeOut = FADE } = {}) {
+// `fadeOut`. With `loop` ({ start, end } in seconds), that part of the file
+// repeats until `duration` is up. Returns a function that stops it early,
+// with a short fade.
+function playAt(name, volume, delay, { offset = 0, duration, level = 1, fadeIn = FADE, fadeOut = FADE, loop } = {}) {
   let source = null;
   let gain = null;
   let stopped = false;
@@ -65,6 +70,11 @@ function playAt(name, volume, delay, { offset = 0, duration, level = 1, fadeIn =
 
     source = context.createBufferSource();
     source.buffer = buffer;
+    if (loop) {
+      source.loop = true;
+      source.loopStart = loop.start;
+      source.loopEnd = loop.end;
+    }
     source.connect(gain);
     source.start(start, offset, length);
   })();
@@ -80,17 +90,21 @@ function playAt(name, volume, delay, { offset = 0, duration, level = 1, fadeIn =
   };
 }
 
-// The sound settings, plus play(name, delay, options) for effects, which
-// returns a function that stops the sound.
-// Effects play at master × effects volume, and never when muted or in
-// recruiter view.
+// The sound settings, plus play(name, delay, options), which returns a
+// function that stops the sound.
+// Sounds play at master × effects volume, or master × ambience volume with
+// `channel: "ambience"` in the options, and never when muted or in recruiter
+// view.
 export function useSound() {
   const { sound, setSound, recruiter } = useContext(PreferencesContext);
-  const volume = sound.muted || recruiter ? 0 : (sound.master / 100) * (sound.effects / 100);
+  const master = sound.muted || recruiter ? 0 : sound.master / 100;
 
   return {
     sound,
     setSound,
-    play: (name, delay = 0, options) => playAt(name, volume, delay, options),
+    play: (name, delay = 0, options = {}) => {
+      const channel = options.channel === "ambience" ? sound.ambience : sound.effects;
+      return playAt(name, master * (channel / 100), delay, options);
+    },
   };
 }

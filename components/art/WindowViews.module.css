@@ -1,0 +1,46 @@
+/* The box behind the windows, cropping the strips sliding through it. A
+   view waiting its turn on a ride is see-through, but kept drawn. */
+.outside {
+  position: absolute;
+  overflow: hidden;
+  will-change: opacity;
+}
+
+/* One layer: two tiles of 1600 units in a box 1460 wide. The browser keeps
+   it as one picture to slide. */
+.strip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(3200 / 1460 * 100%);
+  height: 100%;
+  will-change: transform;
+}
+
+.strip svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The station strip, in front of the scenery, sliding away as the train
+   leaves */
+.station {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.station svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The station's name on its tile wall, across the doorway */
+.doorName {
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: 46px;
+  fill: var(--ink);
+}
