@@ -16,6 +16,7 @@ import TrainInterior, {
 } from "@/components/art/TrainInterior";
 import WindowViews, { StationView, TILE, outsideBox } from "@/components/art/WindowViews";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
+import { unlockSound, useSound } from "@/hooks/useSound";
 import { stations, ui } from "@/content/content";
 import styles from "./Train.module.css";
 
@@ -89,6 +90,10 @@ function placed({ x, y, width, height }) {
 // 3. As it slows, the station it is heading for slides into the windows.
 //    Once stopped, the doors open on it, and after a moment onArrived is
 //    called.
+// Sounds play along through `sound(name, options)`: the door chime and the
+// doors sliding as they shut and as they open, the carriage's hum swelling
+// as the train speeds up and dying away as it stops, and a whoosh each time
+// it goes into a tunnel.
 // The ride takes 3 seconds for one stop, half a second more for each stop
 // after that, and 5 seconds at most. Towards Contact the train moves to the
 // right as the avatar faces the doors, so the view slides left; back
@@ -99,7 +104,7 @@ function placed({ x, y, width, height }) {
 // loop round every tile, which one browser animation can't do while also
 // speeding up and slowing down. Every moving part is its own layer, so each
 // frame only moves pictures, without redrawing them.
-function playRide({ stage, from, to, onArrived }) {
+function playRide({ stage, from, to, sound, onArrived }) {
   const stops = Math.abs(placeOf(to) - placeOf(from));
   const duration = Math.min(3000 + (stops - 1) * 500, 5000);
   // Which way the view slides: 1 to the right, -1 to the left
@@ -134,6 +139,23 @@ function playRide({ stage, from, to, onArrived }) {
   const ride = { progress: 0 };
   const timeline = createTimeline()
     .add(lights, { opacity: [0.25, 1, 0.25, 1, 0.25], duration: 800, ease: "steps(1)" }, 0)
+    .call(() => sound("chime"), 0)
+    // The doors sliding, from the recording: it starts a moment early so its
+    // thud lands as they shut
+    .call(() => sound("doorOpen", { offset: 1.3, duration: 1.8, fadeOut: 0.6 }), 400)
+    // The hum loops the steady part of its recording (it tails off after
+    // 11 s) for the whole ride, fading in and out with the train's speed
+    .call(
+      () =>
+        sound("hum", {
+          channel: "ambience",
+          loop: { start: 0, end: 11 },
+          duration: (duration + 400) / 1000,
+          fadeIn: 1.5,
+          fadeOut: 1.5,
+        }),
+      departs,
+    )
     .call(() => {
       leaves.forEach((leaf) => {
         moves.push(
@@ -191,6 +213,10 @@ function playRide({ stage, from, to, onArrived }) {
         }),
       );
     }, arrives - stationArrives)
+    .call(() => {
+      sound("chime");
+      sound("doorOpen", { offset: 1.3, duration: 2.4, fadeOut: 0.8 });
+    }, arrives + 200)
     // Stopped: the doors open on the new station
     .call(() => {
       arrivingDoorway.style.opacity = "1";
@@ -206,12 +232,20 @@ function playRide({ stage, from, to, onArrived }) {
     }, arrives + 400)
     .call(onArrived, arrives + 1800);
 
+  // A whoosh going into each tunnel, its loudest moment (1.25 s into the
+  // part played) landing as the tunnel's darkness does: the first stretch
+  // shows once the station has slid away, the others at each swap
+  const whoosh = (peak) =>
+    timeline.call(() => sound("tunnel", { offset: 0.5, duration: 2.6, fadeOut: 0.8, level: 0.8 }), peak - 1250);
+  if (passed[0] === "tunnel") whoosh(departs + stationLeaves);
+
   // Each change of stretch: the wash rises, the next view swaps in at its
   // peak, and it clears. The views waiting their turn are see-through, but
   // already drawn, so swapping them costs nothing.
   passed.slice(1).forEach((next, i) => {
     const swap = departs + stationLeaves + ((duration - stationLeaves - stationArrives) * (i + 1)) / passed.length;
     const change = next === "tunnel" ? intoTunnel : intoDaylight;
+    if (next === "tunnel") whoosh(swap);
     timeline
       .call(() => {
         wash.style.background = change.colour;
@@ -275,9 +309,12 @@ export default function Train({ onSelect, onArrive, at }) {
   const [heading, setHeading] = useState(null);
   // The latest onArrive, kept in a ref so a new one (the page makes a new
   // function each time it draws) doesn't restart a ride partway through
+  const { play } = useSound();
   const onArriveRef = useRef(onArrive);
+  const playRef = useRef(play);
   useEffect(() => {
     onArriveRef.current = onArrive;
+    playRef.current = play;
   });
 
   useEffect(() => {
@@ -287,18 +324,27 @@ export default function Train({ onSelect, onArrive, at }) {
 
   useEffect(() => {
     if (!heading) return;
+    // Each sound that starts, so leaving the train stops it
+    const stops = [];
     const ride = playRide({
       stage: stageRef.current,
       from: at,
       to: heading,
+      sound: (name, options) => stops.push(playRef.current(name, 0, options)),
       onArrived: () => onArriveRef.current(heading),
     });
-    return () => ride.revert();
+    return () => {
+      ride.revert();
+      stops.forEach((stop) => stop());
+    };
   }, [heading, at]);
 
   function choose(id) {
-    if (id === at || !motion) onSelect(id);
-    else setHeading(id);
+    if (id === at || !motion) return onSelect(id);
+    // A visitor who starts on the train hasn't tapped the card at the gate,
+    // so picking a stop is what turns sound on
+    unlockSound();
+    setHeading(id);
   }
 
   // The views the ride passes, each once, the first one showing. All are
