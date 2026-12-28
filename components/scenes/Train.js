@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { createTimeline, waapi } from "animejs";
+import { createTimeline, steps, waapi } from "animejs";
 import Avatar from "@/components/art/Avatar";
 import { Ink } from "@/components/art/Sketch";
 import TrainInterior, {
@@ -138,7 +138,7 @@ function playRide({ stage, from, to, sound, onArrived }) {
   const openOf = (leaf) => (leaf.dataset.leaf === "door-left" ? "-100%" : "100%");
   const ride = { progress: 0 };
   const timeline = createTimeline()
-    .add(lights, { opacity: [0.25, 1, 0.25, 1, 0.25], duration: 800, ease: "steps(1)" }, 0)
+    .add(lights, { opacity: [0.25, 1, 0.25, 1, 0.25], duration: 800, ease: steps(1) }, 0)
     .call(() => sound("chime"), 0)
     // The doors sliding, from the recording: it starts a moment early so its
     // thud lands as they shut

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { createTimeline, splitText, stagger, utils, waapi } from "animejs";
+import { createTimeline, splitText, stagger, steps, utils, waapi } from "animejs";
 import Avatar from "@/components/art/Avatar";
 import PlatformArt, { ScreenDoorLeaf, screenDoorLeafSize, screenDoorLeaves } from "@/components/art/Platform";
 import Train, { TrainDoorLeaf, boardingDoorway, trainDoorLeafSize, trainStart } from "@/components/art/Train";
@@ -128,7 +128,7 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
 
   const stopped = slideStart + slide;
   const doorsOpen = stopped + 1000;
-  timeline.add(light, { opacity: [1, 0.15, 1, 0.15, 1], duration: 900, ease: "steps(1)" }, stopped);
+  timeline.add(light, { opacity: [1, 0.15, 1, 0.15, 1], duration: 900, ease: steps(1) }, stopped);
   leaves.forEach(([leaf, open]) => {
     timeline.add(leaf, { x: ["0%", open], duration: 1100, ease: "inOutSine" }, doorsOpen);
   });
