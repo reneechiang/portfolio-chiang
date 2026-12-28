@@ -1,4 +1,7 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { waapi } from "animejs";
+import Avatar from "@/components/art/Avatar";
+import StationPlatform, { avatarSpot } from "@/components/art/StationPlatform";
 import About from "@/components/stations/About";
 import Contact from "@/components/stations/Contact";
 import Experience from "@/components/stations/Experience";
@@ -6,6 +9,7 @@ import Projects from "@/components/stations/Projects";
 import Resume from "@/components/stations/Resume";
 import Skills from "@/components/stations/Skills";
 import RouteMap from "@/components/ui/RouteMap";
+import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { stations, ui } from "@/content/content";
 import styles from "./Station.module.css";
 
@@ -19,34 +23,133 @@ const sections = {
   contact: Contact,
 };
 
-// One stop on the line: the mini route map, the station's name on its tile
-// wall, its section, and a way back to the train.
+// The avatar's layer: a box round her, in scene units, with her feet at
+// (0, 0), drawn at her size on this platform
+const avatarBox = { left: -140, top: -550, width: 280, height: 560 };
+const avatarLayer = {
+  x: avatarSpot.x + avatarBox.left * avatarSpot.scale,
+  y: avatarSpot.y + avatarBox.top * avatarSpot.scale,
+  width: avatarBox.width * avatarSpot.scale,
+  height: avatarBox.height * avatarSpot.scale,
+};
+
+// The first-person view: the camera a step past where she stands, so the
+// wall fills more of the screen. The stage's transform-origin (in the CSS)
+// is the point it moves towards.
+const firstPerson = "scale(1.2)";
+
+// CSS for a box at (x, y) with size (width, height), in the scene's
+// 1920 by 1080 units
+function placed({ x, y, width, height }) {
+  return {
+    left: `${(x / 1920) * 100}%`,
+    top: `${(y / 1080) * 100}%`,
+    width: `${(width / 1920) * 100}%`,
+    height: `${(height / 1080) * 100}%`,
+  };
+}
+
+// Stepping onto the platform: after a beat (while the paper lifts), the
+// camera moves forward past her right shoulder into first person. She
+// passes out of the view to the left, growing as the camera goes by her
+// and fading, and the wall settles a little bigger. Both moves run on the
+// browser's own animation engine (waapi). `onDone` is called once the view
+// has settled. Returns something to revert.
+function playStepOff({ stage, avatar, onDone }) {
+  const beat = 500;
+  const camera = waapi.animate(stage, {
+    transform: ["scale(1)", firstPerson],
+    duration: 1400,
+    delay: beat,
+    ease: "inOutSine",
+    onComplete: onDone,
+  });
+  // She is much nearer the camera than the wall, so she slides and grows
+  // much faster than it does, and fades only once she's well on her way
+  const passing = avatar.animate(
+    [
+      { transform: "translateX(0%) scale(1)", opacity: 1 },
+      { transform: "translateX(-70%) scale(1.35)", opacity: 1, offset: 0.45 },
+      { transform: "translateX(-190%) scale(1.9)", opacity: 0 },
+    ],
+    { duration: 1100, delay: beat + 100, easing: "ease-in", fill: "forwards" },
+  );
+  return {
+    revert() {
+      camera.revert();
+      passing.cancel();
+    },
+  };
+}
+
+// One stop on the line, after stepping off the train: the platform with the
+// station's tile wall and name, the station's section once in first person,
+// the mini route map and a way back to the train. With motion off it starts
+// in first person.
 export default function Station({ id, onSelect, onBack }) {
   const station = stations.find((s) => s.id === id);
   const Section = sections[id];
+  const motion = useMotionAllowed();
+  const stageRef = useRef(null);
+  const avatarRef = useRef(null);
   const headingRef = useRef(null);
+  // The station whose zoom has finished, so its section can show
+  const [settledAt, setSettledAt] = useState(null);
+  const settled = !motion || settledAt === id;
 
-  // Move keyboard and screen reader focus to the new station's name, so
-  // visitors land at the top of what just appeared.
   useEffect(() => {
-    headingRef.current.focus();
-  }, [id]);
+    if (!motion) return;
+    const stepOff = playStepOff({
+      stage: stageRef.current,
+      avatar: avatarRef.current,
+      onDone: () => setSettledAt(id),
+    });
+    return () => stepOff.revert();
+  }, [id, motion]);
+
+  // Once the section shows, move keyboard and screen reader focus to the
+  // station's name, so visitors land at the top of what just appeared
+  useEffect(() => {
+    if (settled) headingRef.current.focus();
+  }, [settled, id]);
 
   return (
-    // --tile is this station's colour, for the wall and anything inside it.
-    <main
-      className={styles.page}
-      style={{ "--tile": `var(--tile-${station.id})` }}
-    >
-      <RouteMap current={id} onSelect={onSelect} size="mini" />
-      <div className={styles.wall}>
-        <h1 ref={headingRef} tabIndex={-1}>
-          {station.name}
-        </h1>
+    // --tile is this station's colour, for anything inside it
+    <main className={styles.page} style={{ "--tile": `var(--tile-${station.id})` }}>
+      <div className={styles.screen}>
+        <div
+          ref={stageRef}
+          className={styles.stage}
+          // Settled in first person, it stays there
+          style={settled ? { transform: firstPerson } : undefined}
+        >
+          <div className={styles.layer}>
+            <StationPlatform id={id} />
+          </div>
+          {!settled && (
+            <div ref={avatarRef} className={styles.avatar} style={placed(avatarLayer)}>
+              <svg
+                viewBox={`${avatarBox.left} ${avatarBox.top} ${avatarBox.width} ${avatarBox.height}`}
+                aria-hidden="true"
+                focusable="false"
+              >
+                <Avatar id="station-avatar" />
+              </svg>
+            </div>
+          )}
+        </div>
       </div>
-      {Section && (
+      {settled && (
+        // The section on a sheet of paper pinned over the middle of the
+        // wall, so it reads clearly; the sheet scrolls, the wall stays put
         <div className={styles.content}>
-          <Section />
+          <div className={styles.sheet}>
+            <RouteMap current={id} onSelect={onSelect} size="mini" />
+            <h1 ref={headingRef} tabIndex={-1} className={styles.name}>
+              {station.name}
+            </h1>
+            {Section && <Section />}
+          </div>
         </div>
       )}
       <button type="button" className={styles.back} onClick={onBack}>
