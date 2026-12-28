@@ -206,6 +206,13 @@ export const art = {
     addValue: "Add Value",
     tickets: "Tickets",
   },
+  // The platform at each section station
+  station: {
+    exit: "Exit",
+    exitLetter: "B",
+    stationMap: "Station map",
+    help: "Help",
+  },
   // The Wingyan card, Renee's own transit card
   card: {
     name: "Wingyan Line",

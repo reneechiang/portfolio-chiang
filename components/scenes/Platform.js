@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { createTimeline, splitText, stagger, utils, waapi } from "animejs";
+import { createTimeline, splitText, stagger, steps, utils, waapi } from "animejs";
 import Avatar from "@/components/art/Avatar";
 import PlatformArt, { ScreenDoorLeaf, screenDoorLeafSize, screenDoorLeaves } from "@/components/art/Platform";
 import Train, { TrainDoorLeaf, boardingDoorway, trainDoorLeafSize, trainStart } from "@/components/art/Train";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { useSound } from "@/hooks/useSound";
 import { art, ui } from "@/content/content";
+import { addWalk } from "./walk";
 import styles from "./Platform.module.css";
 
 const countdown = art.platform.countdown;
@@ -128,7 +129,7 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
 
   const stopped = slideStart + slide;
   const doorsOpen = stopped + 1000;
-  timeline.add(light, { opacity: [1, 0.15, 1, 0.15, 1], duration: 900, ease: "steps(1)" }, stopped);
+  timeline.add(light, { opacity: [1, 0.15, 1, 0.15, 1], duration: 900, ease: steps(1) }, stopped);
   leaves.forEach(([leaf, open]) => {
     timeline.add(leaf, { x: ["0%", open], duration: 1100, ease: "inOutSine" }, doorsOpen);
   });
@@ -142,7 +143,15 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
 
   // The paper starts to close halfway through the view's move into the
   // doorway, so it covers the view before the move ends, as at the gate
-  const inDoorway = walkAboard(timeline, avatar, stopped + 1700);
+  const inDoorway = addWalk(timeline, {
+    layer: avatar,
+    id: "platform-avatar",
+    box: avatarBox,
+    from: standing,
+    doorway,
+    through: aboard,
+    start: stopped + 1700,
+  });
   timeline
     .call(() => {
       camera.push(waapi.animate(stage, { transform: ["scale(1)", "scale(1.9)"], duration: 1000, ease: "inQuad" }));
@@ -155,49 +164,6 @@ function playArrival({ stage, train, avatar, words, motion, sound, onBoarded }) 
       stage.style.transform = "";
     },
   };
-}
-
-// Adds the avatar's walk to the doorway to `timeline`, starting at `start`.
-// She swaps her standing pose for the walking one, steps through its six
-// frames about eight times a second while her layer moves and shrinks, and
-// fades as she steps in. Returns when she reaches the doorway.
-function walkAboard(timeline, avatar, start) {
-  const toDoor = 1800;
-  const stepIn = 500;
-  const walk = toDoor + stepIn;
-  // A point as her layer's offset from where she stands, in percentages of
-  // the layer, which is one box in scene units
-  const offset = (point) => ({
-    x: `${((point.x - standing.x) / avatarBox.width) * 100}%`,
-    y: `${((point.y - standing.y) / avatarBox.height) * 100}%`,
-  });
-  const standingPose = avatar.querySelector("#platform-avatar");
-  const frames = [...avatar.querySelectorAll("[id^='platform-walker-walk-']")];
-  const show = (el, shown) => el.setAttribute("display", shown ? "inline" : "none");
-  const step = { count: 0 };
-
-  timeline
-    .call(() => {
-      show(standingPose, false);
-      show(avatar.querySelector("#platform-walking"), true);
-    }, start)
-    .add(
-      step,
-      {
-        count: walk / 125,
-        duration: walk,
-        ease: "linear",
-        onUpdate: () => {
-          const frame = Math.floor(step.count) % frames.length;
-          frames.forEach((el, i) => show(el, i === frame));
-        },
-      },
-      start,
-    )
-    .add(avatar, { ...offset(doorway), scale: doorway.scale, duration: toDoor, ease: "inSine" }, start)
-    .add(avatar, { ...offset(aboard), scale: aboard.scale, duration: stepIn, ease: "outSine" }, start + toDoor)
-    .add(avatar, { opacity: 0, duration: stepIn, ease: "linear" }, start + toDoor);
-  return start + toDoor;
 }
 
 // The platform: the avatar waits at the screen doors while the next-train
@@ -317,8 +283,8 @@ export default function Platform({ onBoarded, onSkip }) {
             focusable="false"
           >
             <Avatar id="platform-avatar" />
-            <g id="platform-walking" display="none">
-              <Avatar id="platform-walker" pose="walk" />
+            <g id="platform-avatar-walking" display="none">
+              <Avatar id="platform-avatar-walker" pose="walk" />
             </g>
           </svg>
         </div>

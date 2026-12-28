@@ -55,7 +55,8 @@ function playAt(name, volume, delay, { offset = 0, duration, level = 1, fadeIn =
   (async () => {
     if (!context || volume === 0) return;
     const buffer = await buffers[name];
-    if (stopped) return;
+    // Nothing to play if the files were never fetched (sound not unlocked yet)
+    if (stopped || !buffer) return;
     const length = duration ?? buffer.duration - offset;
     const start = context.currentTime + delay;
     const end = start + length;

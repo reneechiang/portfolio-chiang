@@ -5,6 +5,7 @@ import WingyanCard from "@/components/art/WingyanCard";
 import ArrivalPreview from "./ArrivalPreview";
 import GatePreview from "./GatePreview";
 import PlatformPreview from "./PlatformPreview";
+import StationPlatformPreview from "./StationPlatformPreview";
 import WindowViewsPreview from "./WindowViewsPreview";
 import styles from "./page.module.css";
 
@@ -166,6 +167,9 @@ export default function ArtPreview() {
 
       <h3>Between stations</h3>
       <WindowViewsPreview />
+
+      <h2>Station platform</h2>
+      <StationPlatformPreview />
     </main>
   );
 }

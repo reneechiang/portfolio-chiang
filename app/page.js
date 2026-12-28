@@ -109,7 +109,7 @@ export default function Home() {
           )}
         </main>
       ) : station ? (
-        <Station id={station} onSelect={setStation} onBack={backToTrain} />
+        <Station id={station} onSelect={setStation} onBack={() => coverThen(backToTrain)} />
       ) : (
         <Train onSelect={setStation} onArrive={(id) => coverThen(() => setStation(id))} at={at} />
       )}
