@@ -332,8 +332,8 @@ function swing(handle, duration, direction, i) {
 // route map display above the doors is how to pick a stop: each stop on it
 // is a button, and picking one rides there, then calls `onArrive` with
 // that station once its doors are open. `at` is the station the train is at
-// (null at Wingyan, where the ride starts), and focus goes back to its stop
-// on returning. Picking the station the train is at, or any stop with
+// (null at Wingyan, where the ride starts); coming back from it, the view
+// pulls back out of the doorway, and focus goes back to its stop. Picking the station the train is at, or any stop with
 // motion off, calls `onSelect` at once, without a ride.
 export default function Train({ onSelect, onArrive, at }) {
   const motion = useMotionAllowed();
@@ -355,6 +355,21 @@ export default function Train({ onSelect, onArrive, at }) {
     if (!at) return;
     pageRef.current.querySelector(`[data-station="${at}"]`).focus();
   }, [at]);
+
+  // Back from a station (the train is at one, not at Wingyan), the view
+  // starts in the doorway, where it left her, and pulls back out to the
+  // whole carriage as the paper lifts. Only when the train first appears,
+  // so `at` is read once, when it is first drawn.
+  const cameBack = useRef(at !== null);
+  useEffect(() => {
+    if (!cameBack.current || !motion) return;
+    const pullBack = waapi.animate(stageRef.current, {
+      transform: ["scale(1.6)", "scale(1)"],
+      duration: 1300,
+      ease: "outCubic",
+    });
+    return () => pullBack.revert();
+  }, [motion]);
 
   useEffect(() => {
     if (!heading) return;

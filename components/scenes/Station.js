@@ -49,6 +49,15 @@ function placed({ x, y, width, height }) {
   };
 }
 
+// The avatar as the camera passes her. She is much nearer the camera than
+// the wall, so she slides and grows much faster than it does, and fades
+// only once she's well on her way.
+const passingBy = [
+  { transform: "translateX(0%) scale(1)", opacity: 1 },
+  { transform: "translateX(-70%) scale(1.35)", opacity: 1, offset: 0.45 },
+  { transform: "translateX(-190%) scale(1.9)", opacity: 0 },
+];
+
 // Stepping onto the platform: after a beat (while the paper lifts), the
 // camera moves forward past her right shoulder into first person. She
 // passes out of the view to the left, growing as the camera goes by her
@@ -64,16 +73,12 @@ function playStepOff({ stage, avatar, onDone }) {
     ease: "inOutSine",
     onComplete: onDone,
   });
-  // She is much nearer the camera than the wall, so she slides and grows
-  // much faster than it does, and fades only once she's well on her way
-  const passing = avatar.animate(
-    [
-      { transform: "translateX(0%) scale(1)", opacity: 1 },
-      { transform: "translateX(-70%) scale(1.35)", opacity: 1, offset: 0.45 },
-      { transform: "translateX(-190%) scale(1.9)", opacity: 0 },
-    ],
-    { duration: 1100, delay: beat + 100, easing: "ease-in", fill: "forwards" },
-  );
+  const passing = avatar.animate(passingBy, {
+    duration: 1100,
+    delay: beat + 100,
+    easing: "ease-in",
+    fill: "forwards",
+  });
   return {
     revert() {
       camera.revert();
@@ -82,10 +87,37 @@ function playStepOff({ stage, avatar, onDone }) {
   };
 }
 
+// Heading back to the train: the zoom in reverse. The camera pulls back out
+// of first person and she slides back into view from the left, seen from
+// behind again. `onBack` is called on the way, so the page can fade to
+// paper while the view is still moving. Returns something to revert.
+function playStepBack({ stage, avatar, onBack }) {
+  const camera = waapi.animate(stage, {
+    transform: [firstPerson, "scale(1)"],
+    duration: 1200,
+    delay: 150,
+    ease: "inOutSine",
+  });
+  const returning = avatar.animate([...passingBy].reverse(), {
+    duration: 1000,
+    delay: 150,
+    easing: "ease-out",
+    fill: "forwards",
+  });
+  const handOver = setTimeout(onBack, 950);
+  return {
+    revert() {
+      camera.revert();
+      returning.cancel();
+      clearTimeout(handOver);
+    },
+  };
+}
+
 // One stop on the line, after stepping off the train: the platform with the
 // station's tile wall and name, the station's section once in first person,
 // the mini route map and a way back to the train. With motion off it starts
-// in first person.
+// in first person, and going back to the train doesn't zoom out.
 export default function Station({ id, onSelect, onBack }) {
   const station = stations.find((s) => s.id === id);
   const Section = sections[id];
@@ -96,6 +128,14 @@ export default function Station({ id, onSelect, onBack }) {
   // The station whose zoom has finished, so its section can show
   const [settledAt, setSettledAt] = useState(null);
   const settled = !motion || settledAt === id;
+  // Heading back to the train, while the view zooms back out
+  const [leaving, setLeaving] = useState(false);
+  // The latest onBack, kept in a ref so the page drawing a new one doesn't
+  // restart the zoom out
+  const onBackRef = useRef(onBack);
+  useEffect(() => {
+    onBackRef.current = onBack;
+  });
 
   useEffect(() => {
     if (!motion) return;
@@ -106,6 +146,21 @@ export default function Station({ id, onSelect, onBack }) {
     });
     return () => stepOff.revert();
   }, [id, motion]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const stepBack = playStepBack({
+      stage: stageRef.current,
+      avatar: avatarRef.current,
+      onBack: () => onBackRef.current(),
+    });
+    return () => stepBack.revert();
+  }, [leaving]);
+
+  function back() {
+    if (motion) setLeaving(true);
+    else onBack();
+  }
 
   // Once the section shows, move keyboard and screen reader focus to the
   // station's name, so visitors land at the top of what just appeared
@@ -126,7 +181,7 @@ export default function Station({ id, onSelect, onBack }) {
           <div className={styles.layer}>
             <StationPlatform id={id} />
           </div>
-          {!settled && (
+          {(!settled || leaving) && (
             <div ref={avatarRef} className={styles.avatar} style={placed(avatarLayer)}>
               <svg
                 viewBox={`${avatarBox.left} ${avatarBox.top} ${avatarBox.width} ${avatarBox.height}`}
@@ -143,7 +198,7 @@ export default function Station({ id, onSelect, onBack }) {
         // The section on a sheet of paper pinned over the middle of the
         // wall, so it reads clearly; the sheet scrolls, the wall stays put
         <div className={styles.content}>
-          <div className={styles.sheet}>
+          <div className={leaving ? `${styles.sheet} ${styles.leaving}` : styles.sheet}>
             <RouteMap current={id} onSelect={onSelect} size="mini" />
             <h1 ref={headingRef} tabIndex={-1} className={styles.name}>
               {station.name}
@@ -152,7 +207,7 @@ export default function Station({ id, onSelect, onBack }) {
           </div>
         </div>
       )}
-      <button type="button" className={styles.back} onClick={onBack}>
+      <button type="button" className={styles.back} onClick={back} disabled={leaving}>
         {ui.station.backToTrain}
       </button>
     </main>
