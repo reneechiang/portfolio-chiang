@@ -18,6 +18,7 @@ import WindowViews, { StationView, TILE, outsideBox } from "@/components/art/Win
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { unlockSound, useSound } from "@/hooks/useSound";
 import { stations, ui } from "@/content/content";
+import { addWalk } from "./walk";
 import styles from "./Train.module.css";
 
 // Where the avatar stands (her feet), in front of the doors, and her layer:
@@ -28,6 +29,14 @@ const avatarBox = { left: -140, top: -550, width: 280, height: 560 };
 // doorway is about 1.9 m tall, and she stands in front of it with her head
 // near the camera's eye level
 const avatarScale = 1.25;
+// Her layer's size in scene units
+const avatarLayer = { width: avatarBox.width * avatarScale, height: avatarBox.height * avatarScale };
+// Stepping off: where she reaches the doorway's threshold, and where she is
+// as she steps out onto the platform, each with her size there. At the
+// threshold she is about five sixths of the doorway's height, as a person is
+// beside a train door, and smaller again once out on the platform.
+const threshold = { x: 960, y: 905, scale: 0.84 };
+const steppedOff = { x: 960, y: 880, scale: 0.74 };
 
 // Each stop's button: a box round its name and its dot on the display
 const stopBox = { width: 116, top: 152, height: 80 };
@@ -88,8 +97,10 @@ function placed({ x, y, width, height }) {
 //    On a ride of more than one stop, the stretches it passes take turns in
 //    the windows, sharing the time between the stations evenly.
 // 3. As it slows, the station it is heading for slides into the windows.
-//    Once stopped, the doors open on it, and after a moment onArrived is
-//    called.
+//    Once stopped, the doors open on it.
+// 4. The avatar walks to the doorway and steps off, fading as she goes, and
+//    the view follows her into the doorway. onArrived is called on the way,
+//    so the page can fade to paper while the view is still moving.
 // Sounds play along through `sound(name, options)`: the door chime and the
 // doors sliding as they shut and as they open, the carriage's hum swelling
 // as the train speeds up and dying away as it stops, and a whoosh each time
@@ -122,6 +133,7 @@ function playRide({ stage, from, to, sound, onArrived }) {
   const strips = [...stage.querySelectorAll("[data-speed]")].filter((strip) => strip.dataset.speed > 0);
   const handles = stage.querySelectorAll("[data-handle]");
   const traveller = stage.querySelector("[data-traveller]");
+  const avatar = stage.querySelector("[data-avatar]");
   const views = stage.querySelectorAll("[data-view]");
   const wash = stage.querySelector("[data-wash]");
   const passed = stretchesBetween(from, to);
@@ -229,8 +241,26 @@ function playRide({ stage, from, to, sound, onArrived }) {
           }),
         );
       });
-    }, arrives + 400)
-    .call(onArrived, arrives + 1800);
+    }, arrives + 400);
+
+  // She sets off as the doors finish opening. The paper starts to close
+  // halfway through the view's move into the doorway, as when boarding.
+  const camera = [];
+  const atDoorway = addWalk(timeline, {
+    layer: avatar,
+    id: "train-avatar",
+    box: avatarLayer,
+    from: standing,
+    doorway: threshold,
+    through: steppedOff,
+    start: arrives + 1100,
+    toDoor: 1100,
+  });
+  timeline
+    .call(() => {
+      camera.push(waapi.animate(stage, { transform: ["scale(1)", "scale(1.6)"], duration: 1000, ease: "inQuad" }));
+    }, atDoorway - 200)
+    .call(onArrived, atDoorway + 300);
 
   // A whoosh going into each tunnel, its loudest moment (1.25 s into the
   // part played) landing as the tunnel's darkness does: the first stretch
@@ -263,6 +293,10 @@ function playRide({ stage, from, to, sound, onArrived }) {
     revert() {
       timeline.revert();
       moves.forEach((move) => (move.revert ? move.revert() : move.cancel()));
+      camera.forEach((move) => move.revert());
+      stage.style.transform = "";
+      avatar.querySelector("#train-avatar").setAttribute("display", "inline");
+      avatar.querySelector("#train-avatar-walking").setAttribute("display", "none");
       leavingDoorway.style.opacity = "";
       arrivingDoorway.style.opacity = "0";
       arriving.parentElement.style.opacity = "0";
@@ -417,14 +451,16 @@ export default function Train({ onSelect, onArrive, at }) {
         {doorLights.map((x) => (
           <span key={x} className={styles.doorLight} style={placed({ x: x - 7, y: 261, width: 14, height: 14 })} data-door-light />
         ))}
+        {/* The avatar on her own layer, standing, with her walking pose
+            hidden until she steps off */}
         <div
           className={styles.avatar}
           style={placed({
+            ...avatarLayer,
             x: standing.x + avatarBox.left * avatarScale,
             y: standing.y + avatarBox.top * avatarScale,
-            width: avatarBox.width * avatarScale,
-            height: avatarBox.height * avatarScale,
           })}
+          data-avatar
         >
           <svg
             viewBox={`${avatarBox.left} ${avatarBox.top} ${avatarBox.width} ${avatarBox.height}`}
@@ -432,6 +468,9 @@ export default function Train({ onSelect, onArrive, at }) {
             focusable="false"
           >
             <Avatar id="train-avatar" />
+            <g id="train-avatar-walking" display="none">
+              <Avatar id="train-avatar-walker" pose="walk" />
+            </g>
           </svg>
         </div>
         <nav aria-label={ui.station.routeMap} className={heading ? styles.riding : undefined}>

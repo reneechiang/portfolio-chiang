@@ -17,6 +17,11 @@
   aspect-ratio: 16 / 9;
   translate: -50% -50%;
   container-type: inline-size;
+  /* Stepping off, the view follows her into the middle of the doorway. The
+     browser keeps the stage as one picture to scale, instead of redrawing
+     it every frame. */
+  transform-origin: 50% calc(575 / 1080 * 100%);
+  will-change: transform;
 }
 
 .layer {
@@ -85,8 +90,12 @@
 }
 
 /* The avatar's layer */
+/* The avatar's layer. She shrinks toward her feet, near its bottom middle,
+   as she walks away. */
 .avatar {
   position: absolute;
+  will-change: transform, opacity;
+  transform-origin: 50% calc(550 / 560 * 100%);
 }
 
 .avatar svg {
