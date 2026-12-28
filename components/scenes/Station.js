@@ -116,8 +116,11 @@ function playStepBack({ stage, avatar, onBack }) {
 
 // One stop on the line, after stepping off the train: the platform with the
 // station's tile wall and name, the station's section once in first person,
-// the mini route map and a way back to the train. With motion off it starts
-// in first person, and going back to the train doesn't zoom out.
+// the mini route map and a way back to the train. The zoom into first person
+// plays once, on stepping off: picking another stop on the mini map
+// (`onSelect`) swaps in that station's wall and section, staying in first
+// person. With motion off it starts in first person, and going back to the
+// train doesn't zoom out.
 export default function Station({ id, onSelect, onBack }) {
   const station = stations.find((s) => s.id === id);
   const Section = sections[id];
@@ -125,9 +128,9 @@ export default function Station({ id, onSelect, onBack }) {
   const stageRef = useRef(null);
   const avatarRef = useRef(null);
   const headingRef = useRef(null);
-  // The station whose zoom has finished, so its section can show
-  const [settledAt, setSettledAt] = useState(null);
-  const settled = !motion || settledAt === id;
+  // Whether the zoom has finished, so the section can show
+  const [zoomed, setZoomed] = useState(false);
+  const settled = !motion || zoomed;
   // Heading back to the train, while the view zooms back out
   const [leaving, setLeaving] = useState(false);
   // The latest onBack, kept in a ref so the page drawing a new one doesn't
@@ -142,10 +145,10 @@ export default function Station({ id, onSelect, onBack }) {
     const stepOff = playStepOff({
       stage: stageRef.current,
       avatar: avatarRef.current,
-      onDone: () => setSettledAt(id),
+      onDone: () => setZoomed(true),
     });
     return () => stepOff.revert();
-  }, [id, motion]);
+  }, [motion]);
 
   useEffect(() => {
     if (!leaving) return;
@@ -198,7 +201,8 @@ export default function Station({ id, onSelect, onBack }) {
         // The section on a sheet of paper pinned over the middle of the
         // wall, so it reads clearly; the sheet scrolls, the wall stays put
         <div className={styles.content}>
-          <div className={leaving ? `${styles.sheet} ${styles.leaving}` : styles.sheet}>
+          {/* A new sheet for each station, so it rises in afresh */}
+          <div key={id} className={leaving ? `${styles.sheet} ${styles.leaving}` : styles.sheet}>
             <RouteMap current={id} onSelect={onSelect} size="mini" />
             <h1 ref={headingRef} tabIndex={-1} className={styles.name}>
               {station.name}
