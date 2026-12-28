@@ -1,16 +1,17 @@
 "use client";
 
 import { memo } from "react";
-import { art, stations } from "@/content/content";
+import { art } from "@/content/content";
 import { Ink, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./StationPlatform.module.css";
 
 // A station's platform, seen from the train doors just after stepping off:
-// the ceiling, the back wall in the station's own mosaic tile colour with its
-// name on two navy panels, a bench and a hanging exit sign, and the terrazzo
-// floor running up to the yellow edge strip at the camera's feet. Drawn on a
+// the ceiling, the back wall in the station's own mosaic tile colour with a
+// station map, a help point, benches, a bin, a clock and a hanging exit
+// sign, and the terrazzo floor running up to the yellow edge strip at the camera's feet. Drawn on a
 // 1920 × 1080 canvas. Every station uses the same drawing; only `id` (which
-// sets the tile colour and the name) changes.
+// sets the tile colour) changes. The station's name is the heading of its
+// section, laid over the middle of the wall.
 //
 // The middle of the wall is kept clear, for the station's section to sit on.
 // The avatar stands at #avatar-spot (pass her as `avatar`), near the camera
@@ -66,35 +67,115 @@ const lights = [600, 1320].map((x) => {
   return `M${x - 14} ${wallTop}L${x + 14} ${wallTop}L${near(14)} 0L${near(-14)} 0Z`;
 });
 
-// The station's name on a navy panel on the wall, with the line's red band
-// under it, as on the real station walls
-function NamePanel({ x, name }) {
+// A steel bench of three perforated seats split by armrests, on two
+// pedestal legs, casting a soft shadow on the floor. `x` is its left end.
+function Bench({ x, width = 270 }) {
+  const seat = width / 3;
+  const arms = [0, 1, 2, 3].map((i) => x + i * seat);
   return (
     <g>
+      <Wash>
+        <rect x={x - 6} y={wallBottom - 2} width={width + 12} height="18" rx="9" fill="var(--pencil)" opacity="0.35" />
+        <rect x={x} y="640" width={width} height="50" rx="8" fill="var(--sky)" opacity="0.55" />
+        <rect x={x} y="726" width={width} height="30" rx="6" fill="var(--sky)" opacity="0.55" />
+        <rect x={x + 20} y="756" width={width - 40} height="12" fill="var(--pencil)" opacity="0.4" />
+      </Wash>
       <Ink>
-        <rect x={x} y="330" width="360" height="110" rx="6" fill="var(--sign-navy)" />
-        <rect x={x} y="440" width="360" height="12" fill="var(--line-red)" />
+        {/* Backrest, and the seat: its top edge and rounded front lip */}
+        <rect x={x} y="640" width={width} height="50" rx="8" />
+        <path d={`M${x} 740H${x + width}`} className={far} />
+        <rect x={x} y="726" width={width} height="30" rx="6" />
+        {/* The gaps between the seats, and the armrests over them */}
+        {arms.slice(1, 3).map((ax) => (
+          <path key={ax} d={`M${ax} 642V688M${ax} 728V754`} className={far} />
+        ))}
+        {arms.map((ax) => (
+          <path key={ax} d={`M${ax - 6} 704H${ax + 6}M${ax} 690V728`} strokeWidth="2.5" />
+        ))}
+        {/* The beam under the seats and the two pedestal legs */}
+        <rect x={x + 20} y="756" width={width - 40} height="12" />
+        {[x + 50, x + width - 50].map((lx) => (
+          <path key={lx} d={`M${lx - 8} 768L${lx - 14} ${wallBottom + 6}H${lx + 14}L${lx + 8} 768`} fill="var(--paper)" />
+        ))}
       </Ink>
-      <text x={x + 180} y="404" textAnchor="middle" className={styles.name}>
-        {name}
+      {/* Rows of perforations, drawn as dotted lines */}
+      <path
+        d={`M${x + 12} 654H${x + width - 12}M${x + 12} 666H${x + width - 12}M${x + 12} 678H${x + width - 12}M${x + 10} 734H${x + width - 10}`}
+        className={styles.holes}
+      />
+    </g>
+  );
+}
+
+// A litter bin: a steel drum with a domed lid and a slot in front, split
+// into rubbish and recycling. `x` is its middle.
+function Bin({ x }) {
+  return (
+    <g>
+      <Wash>
+        <rect x={x - 44} y={wallBottom - 2} width="88" height="14" rx="7" fill="var(--pencil)" opacity="0.35" />
+        <rect x={x - 36} y="682" width="72" height="122" rx="6" fill="var(--sky)" opacity="0.6" />
+        <rect x={x + 2} y="738" width="30" height="8" fill="var(--hills)" opacity="0.9" />
+      </Wash>
+      <Ink>
+        <path d={`M${x - 36} 690Q${x} 662 ${x + 36} 690`} />
+        <rect x={x - 36} y="690" width="72" height="114" rx="6" />
+        <rect x={x - 26} y="702" width="52" height="16" rx="5" fill="var(--ink)" />
+        <path d={`M${x} 724V796`} className={far} />
+        <path d={`M${x - 36} 796H${x + 36}`} className={far} />
+        {/* A small recycling arrow on the right-hand door */}
+        <path d={`M${x + 10} 770L${x + 17} 758L${x + 24} 770Z`} className={far} />
+      </Ink>
+    </g>
+  );
+}
+
+// A lit station map on the wall: a navy title band over a simple plan of
+// the platform, with the line running across it and a red dot for "you are
+// here"
+function StationMap({ x, y }) {
+  return (
+    <g>
+      <Wash>
+        <rect x={x} y={y} width="260" height="200" fill="var(--sign-cream)" opacity="0.9" />
+        <rect x={x + 20} y={y + 70} width="220" height="56" fill="var(--sky)" opacity="0.6" />
+      </Wash>
+      <Ink>
+        <rect x={x - 8} y={y - 8} width="276" height="216" rx="6" />
+        <rect x={x} y={y} width="260" height="40" fill="var(--sign-navy)" />
+        <rect x={x} y={y} width="260" height="200" />
+        {/* The platform, its exits and the stairs */}
+        <rect x={x + 20} y={y + 70} width="220" height="56" />
+        <path d={`M${x + 20} ${y + 98}H${x + 240}`} stroke="var(--line-red)" strokeWidth="4" />
+        <path d={`M${x + 60} ${y + 70}V${y + 54}H${x + 100}V${y + 70}M${x + 170} ${y + 126}V${y + 150}H${x + 210}V${y + 126}`} />
+        <path d={`M${x + 174} ${y + 132}H${x + 206}M${x + 174} ${y + 138}H${x + 206}M${x + 174} ${y + 144}H${x + 206}`} className={far} />
+        <circle cx={x + 120} cy={y + 112} r="6" fill="var(--line-red)" />
+        <path d={`M${x + 20} ${y + 168}H${x + 140}M${x + 20} ${y + 182}H${x + 110}`} className={far} />
+      </Ink>
+      <text x={x + 16} y={y + 28} className={styles.mapTitle}>
+        {art.station.stationMap}
       </text>
     </g>
   );
 }
 
-// A steel bench against the wall: slatted seat and back, two legs
-function Bench({ x }) {
+// A help point on the wall: a navy label over a steel panel with a speaker
+// grille and a round call button
+function HelpPoint({ x, y }) {
   return (
     <g>
       <Wash>
-        <rect x={x} y="690" width="300" height="56" fill="var(--pencil)" opacity="0.25" />
+        <rect x={x} y={y} width="76" height="130" rx="6" fill="var(--sky)" opacity="0.6" />
       </Wash>
       <Ink>
-        <rect x={x} y="660" width="300" height="40" rx="6" />
-        <rect x={x - 10} y="736" width="320" height="16" rx="4" />
-        <path d={`M${x + 30} 752V${wallBottom + 14}M${x + 270} 752V${wallBottom + 14}`} />
-        <path d={`M${x + 10} 680H${x + 290}M${x} 744H${x + 300}`} className={far} />
+        <rect x={x} y={y} width="76" height="130" rx="6" />
+        <rect x={x} y={y} width="76" height="30" rx="6" fill="var(--sign-navy)" />
+        <path d={`M${x + 22} ${y + 50}H${x + 54}M${x + 22} ${y + 58}H${x + 54}M${x + 22} ${y + 66}H${x + 54}M${x + 22} ${y + 74}H${x + 54}`} className={far} />
+        <circle cx={x + 38} cy={y + 102} r="12" fill="var(--line-red)" />
       </Ink>
+      <text x={x + 38} y={y + 22} textAnchor="middle" className={styles.help}>
+        {art.station.help}
+      </text>
     </g>
   );
 }
@@ -137,7 +218,6 @@ function ExitSign({ x }) {
 }
 
 function StationPlatform({ id, avatar = null }) {
-  const name = stations.find((s) => s.id === id).name;
   const tile = `var(--tile-${id})`;
 
   return (
@@ -191,13 +271,14 @@ function StationPlatform({ id, avatar = null }) {
         ))}
       </g>
 
-      {/* The name either side of the clear middle of the wall */}
-      <NamePanel x={190} name={name} />
-      <NamePanel x={1370} name={name} />
-      <Bench x={220} />
-      <Bench x={1400} />
-      <Clock x={1550} y={260} />
+      {/* Station furniture either side of the clear middle of the wall */}
+      <StationMap x={210} y={300} />
+      <Bench x={200} />
       <ExitSign x={200} />
+      <Clock x={1600} y={270} />
+      <HelpPoint x={1440} y={380} />
+      <Bin x={1478} />
+      <Bench x={1560} width={240} />
 
       <g id="avatar-spot" transform={`translate(${avatarSpot.x} ${avatarSpot.y}) scale(${avatarSpot.scale})`}>
         {avatar}

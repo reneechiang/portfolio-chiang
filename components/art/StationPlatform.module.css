@@ -11,16 +11,30 @@
   stroke-dasharray: 4 10;
 }
 
-.name,
 .exit,
-.exitLetter {
+.exitLetter,
+.mapTitle,
+.help {
   font-family: var(--font-klee-one), cursive;
   font-weight: 600;
   fill: var(--sign-cream);
 }
 
-.name {
-  font-size: 50px;
+.mapTitle {
+  font-size: 22px;
+}
+
+.help {
+  font-size: 17px;
+}
+
+/* Rows of perforations in the bench's steel, as round dots */
+.holes {
+  fill: none;
+  stroke: var(--pencil);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 0 9;
 }
 
 .exit {

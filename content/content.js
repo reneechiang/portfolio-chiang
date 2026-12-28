@@ -210,6 +210,8 @@ export const art = {
   station: {
     exit: "Exit",
     exitLetter: "B",
+    stationMap: "Station map",
+    help: "Help",
   },
   // The Wingyan card, Renee's own transit card
   card: {
