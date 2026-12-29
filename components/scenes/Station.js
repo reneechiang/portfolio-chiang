@@ -198,12 +198,14 @@ export default function Station({ id, onSelect, onBack }) {
         </div>
       </div>
       {settled && (
-        // The section on a sheet of paper pinned over the middle of the
-        // wall, so it reads clearly; the sheet scrolls, the wall stays put
+        // The section, in its station furniture, mounted over the middle of
+        // the wall: the column scrolls, the wall stays put
         <div className={styles.content}>
-          {/* A new sheet for each station, so it rises in afresh */}
-          <div key={id} className={leaving ? `${styles.sheet} ${styles.leaving}` : styles.sheet}>
-            <RouteMap current={id} onSelect={onSelect} size="mini" />
+          {/* A new column for each station, so it rises in afresh */}
+          <div key={id} className={leaving ? `${styles.column} ${styles.leaving}` : styles.column}>
+            <div className={styles.mapSign}>
+              <RouteMap current={id} onSelect={onSelect} size="mini" />
+            </div>
             <h1 ref={headingRef} tabIndex={-1} className={styles.name}>
               {station.name}
             </h1>

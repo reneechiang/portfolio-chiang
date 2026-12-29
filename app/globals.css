@@ -33,6 +33,10 @@
   --queue-orange: #d9925b;
   --gate-green: #6fae84;
   --terrazzo: #e6cdb8;
+  /* Lit panels in the station furniture (lightboxes, boards), and the text
+     on them. They glow cream by day and night alike. */
+  --lit-panel: #fbf6ea;
+  --lit-ink: #3b3129;
 }
 
 /* Screen only, so printed pages always use the day colours */
@@ -61,6 +65,7 @@
     --queue-orange: #b5784a;
     --gate-green: #7fcf98;
     --terrazzo: #3b3433;
+    --lit-panel: #efe5cf;
   }
 }
 
