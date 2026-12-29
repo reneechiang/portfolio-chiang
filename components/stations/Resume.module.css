@@ -1,0 +1,147 @@
+.sign {
+  text-align: center;
+  font-size: 1.25rem;
+}
+
+/* The booth behind the sign: a steel-grey wall round the window */
+.booth {
+  padding: 1rem 1rem 0;
+  border-radius: 0 0 0.25rem 0.25rem;
+  background: #c3c8cd;
+}
+
+/* The glass: the resume behind it, with a faint blue tint and a couple of
+   reflection streaks across it */
+.glass {
+  position: relative;
+  padding: 0.5rem;
+  border: 0.375rem solid #8e959c;
+  border-radius: 0.25rem;
+  background: var(--sky);
+}
+
+.glass::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(115deg, transparent 20%, rgb(255 255 255 / 0.25) 22%, transparent 27%),
+    linear-gradient(115deg, transparent 30%, rgb(255 255 255 / 0.15) 31%, transparent 34%);
+  pointer-events: none;
+}
+
+.preview {
+  display: block;
+  width: 100%;
+  height: 60vh;
+  border: 0;
+  background: white;
+}
+
+/* The counter ledge under the window: the button and link on the left, the
+   ticket slot on the right */
+.counter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem 1.5rem;
+  margin: 0 -1rem;
+  padding: 1rem 1.5rem 1.25rem;
+  border-top: 0.75rem solid #8e959c;
+  border-radius: 0 0 0.25rem 0.25rem;
+  color: var(--lit-ink);
+  background: linear-gradient(#d9dcdf, #b9bfc5);
+}
+
+.counter :focus-visible {
+  outline-color: var(--lit-ink);
+}
+
+.print {
+  padding: 0.625rem 1.5rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--sign-cream);
+  background: var(--sign-navy);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.newTab {
+  padding-block: 0.625rem;
+  color: inherit;
+}
+
+/* The slot: a dark slit, with the ticket tray hanging under it */
+.slot {
+  width: 11rem;
+  margin-left: auto;
+  padding-top: 0.5rem;
+  border-top: 0.375rem solid #3b3f45;
+  border-radius: 0.125rem;
+}
+
+/* Only the ticket below the slit shows, so it comes out of the slot */
+.tray {
+  clip-path: inset(0 -1rem -100rem -1rem);
+}
+
+/* The paper ticket: cream, with a dashed tear line along its top */
+.ticket {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.625rem 0.875rem 0.75rem;
+  border-top: 2px dashed var(--pencil);
+  color: var(--lit-ink);
+  background: #fffdf7;
+  box-shadow: 0 0.25rem 0.5rem rgb(0 0 0 / 0.2);
+  font-family: var(--font-klee-one), cursive;
+  text-decoration: none;
+}
+
+.ticket strong {
+  font-size: 1.25rem;
+}
+
+.line {
+  color: var(--line-red);
+  font-weight: 600;
+  font-size: 0.875rem;
+}
+
+.note {
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  text-decoration: underline;
+}
+
+.slideOut {
+  animation: slide-out 800ms ease-out;
+}
+
+@keyframes slide-out {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slideOut {
+    animation: none;
+  }
+}
+
+@media print {
+  .booth,
+  .counter {
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+
+  .glass,
+  .slot {
+    display: none;
+  }
+}

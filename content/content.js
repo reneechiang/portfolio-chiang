@@ -281,6 +281,10 @@ export const ui = {
     resumePreview: "Resume preview",
     openResume: "Open the resume in a new tab",
     printTicket: "Print ticket",
+    // The sign over the Resume station's window, and the printed ticket
+    serviceCentre: "Customer Service",
+    ticketTitle: "Resume",
+    ticketNote: "Tap to download again",
     copyEmail: "Copy email",
     copied: "Copied",
   },
