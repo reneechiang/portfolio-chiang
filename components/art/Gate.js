@@ -1,6 +1,6 @@
 import { memo } from "react";
 import Concourse, { vanish } from "./Concourse";
-import { Ink, Wash, far, round } from "./Sketch";
+import { Ink, Night, Wash, far, round } from "./Sketch";
 import styles from "./Gate.module.css";
 
 // The fare gates, seen from the passenger side: a row of gate cabinets with
@@ -112,6 +112,13 @@ function CabinetFront({ x, main = false }) {
         <rect x={x + 45} y={762} width={80} height={80} fill="var(--sign-navy)" />
         <rect x={x} y={982} width={cabinetWidth} height={18} fill="var(--pencil)" opacity="0.6" />
       </Wash>
+      {/* At night the closed gates' readers glow yellow; the open gate's
+          reader has its own green glow */}
+      {!main && (
+        <Night>
+          <rect x={x + 22} y={646} width={126} height={90} rx="14" fill="var(--platform-yellow)" filter="url(#glow)" opacity="0.75" />
+        </Night>
+      )}
       {main && (
         <rect
           id="gate-reader-glow"
@@ -138,6 +145,9 @@ function CabinetFront({ x, main = false }) {
         <Wash>
           <rect x={x + 28} y={652} width={114} height={78} rx="10" fill="var(--sky)" />
         </Wash>
+        <Night>
+          <rect x={x + 28} y={652} width={114} height={78} rx="10" fill="var(--platform-yellow)" opacity="0.3" />
+        </Night>
         <Ink>
           <rect x={x + 28} y={652} width={114} height={78} rx="10" />
           <rect x={x + 50} y={636} width={70} height={7} rx="3" className={far} />
@@ -146,6 +156,18 @@ function CabinetFront({ x, main = false }) {
           <path d={`M${x + 92} 682Q${x + 98} 691 ${x + 92} 700M${x + 100} 676Q${x + 109} 691 ${x + 100} 706M${x + 108} 670Q${x + 120} 691 ${x + 108} 712`} />
         </Ink>
       </g>
+      {/* The arrow and crosses glow at night, like lit panels */}
+      <Night>
+        <path
+          d={main ? arrow : cross}
+          fill="none"
+          stroke={main ? "var(--gate-green)" : "var(--line-red)"}
+          strokeWidth="24"
+          strokeLinecap="round"
+          filter="url(#glow)"
+          opacity={main ? 1 : 0.6}
+        />
+      </Night>
       <path
         d={main ? arrow : cross}
         fill="none"
