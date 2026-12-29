@@ -92,10 +92,12 @@ export const projects = [
   },
 ];
 
-// `exit` is the letter on the Skills station's exit sign.
+// `exit` is the letter on the Skills station's exit sign, and `icon` names
+// the pictogram on each of the group's tiles (see components/art/Pictograms.js).
 export const skills = [
   {
     exit: "A",
+    icon: "code",
     group: "Languages",
     items: [
       "Python",
@@ -112,11 +114,13 @@ export const skills = [
   },
   {
     exit: "B",
+    icon: "blocks",
     group: "Frameworks & Libraries",
     items: ["React", "Next.js", "Node.js", "Tailwind CSS"],
   },
   {
     exit: "C",
+    icon: "tools",
     group: "Developer Tools",
     items: [
       "Git",
@@ -132,6 +136,7 @@ export const skills = [
   },
   {
     exit: "D",
+    icon: "chart",
     group: "Data & Analytics",
     items: ["Tableau", "Power BI", "Excel"],
   },
