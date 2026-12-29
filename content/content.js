@@ -285,6 +285,8 @@ export const ui = {
     serviceCentre: "Customer Service",
     ticketTitle: "Resume",
     ticketNote: "Tap to download again",
+    // Flips the Wingyan card at the Contact station
+    turnOver: "Turn over the card",
     copyEmail: "Copy email",
     copied: "Copied",
   },
