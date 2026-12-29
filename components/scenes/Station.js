@@ -181,7 +181,7 @@ export default function Station({ id, onSelect, onBack }) {
           // Settled in first person, it stays there
           style={settled ? { transform: firstPerson } : undefined}
         >
-          <div className={styles.layer}>
+          <div className={`${styles.layer} ${styles.backdrop}`}>
             <StationPlatform id={id} />
           </div>
           {(!settled || leaving) && (
@@ -200,7 +200,7 @@ export default function Station({ id, onSelect, onBack }) {
       {settled && (
         // The section, in its station furniture, mounted over the middle of
         // the wall: the column scrolls, the wall stays put
-        <div className={styles.content}>
+        <div className={styles.content} data-scroller>
           {/* A new column for each station, so it rises in afresh */}
           <div key={id} className={leaving ? `${styles.column} ${styles.leaving}` : styles.column}>
             <div className={styles.mapSign}>

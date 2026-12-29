@@ -27,6 +27,15 @@
   inset: 0;
 }
 
+/* The platform behind, as the camera walks along it at Projects: --walk
+   runs from 0 to 1 as the visitor scrolls along the lightbox wall. The view
+   is zoomed in a fifth, so the wall can slide a little without its edges
+   showing. */
+.backdrop {
+  transform: translateX(calc(var(--walk, 0) * -7%));
+  will-change: transform;
+}
+
 /* The avatar's layer, growing from near her shoulders as the camera passes */
 .avatar {
   position: absolute;
@@ -48,6 +57,9 @@
   position: fixed;
   inset: 4rem 0 0;
   overflow-y: auto;
+  /* Furniture reaching to the screen's edges (the Projects wall) never
+     makes it scroll sideways */
+  overflow-x: hidden;
   padding: 1rem 1.25rem 6rem;
   mask-image: linear-gradient(transparent, black 1rem);
 }

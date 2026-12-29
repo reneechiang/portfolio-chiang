@@ -50,7 +50,9 @@ export const experience = [
   },
 ];
 
-// `award` and `note` are optional.
+// `award`, `note`, `highlights` (up to three lines) and `screenshots` are
+// optional. Each screenshot is { src, alt, width, height }, with its file in
+// public/images/projects/.
 export const projects = [
   {
     id: "roradar",
@@ -266,6 +268,10 @@ export const ui = {
     backToTrain: "Back to train",
     // The title on the Experience station's route strip
     careerLine: "Career line",
+    // On each Projects poster, followed by the project's name for screen
+    // readers, and on its detail card
+    viewProject: "View project",
+    close: "Close",
     exit: "Exit",
     resumePreview: "Resume preview",
     openResume: "Open the resume in a new tab",

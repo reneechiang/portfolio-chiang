@@ -2,7 +2,7 @@
    the lit cream panels inside them, and the navy bands their titles sit on.
    The panels are lit, so they stay cream (with dark text) by day and night. */
 
-/* Brushed steel round a board or lightbox */
+/* Brushed steel round a board */
 .frame {
   padding: 0.5rem;
   border: 1px solid var(--ink);
@@ -12,6 +12,15 @@
 }
 
 /* A panel lit from behind: a faint glow towards the middle */
+/* The dark frame round an advert lightbox */
+.lightbox {
+  padding: 0.375rem;
+  border: 1px solid var(--ink);
+  border-radius: 0.5rem;
+  background: #3b3f45;
+  box-shadow: 0 0.5rem 1.25rem rgb(0 0 0 / 0.22);
+}
+
 .lit {
   border-radius: 0.25rem;
   color: var(--lit-ink);
@@ -39,6 +48,7 @@
 
 @media print {
   .frame,
+  .lightbox,
   .lit,
   .band {
     padding: 0;

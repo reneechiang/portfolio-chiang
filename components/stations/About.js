@@ -29,7 +29,7 @@ export default function About() {
       </section>
       <ul className={styles.posters}>
         {about.posters.map((poster) => (
-          <li key={poster.id} className={`${furniture.frame} ${styles.lightbox}`}>
+          <li key={poster.id} className={furniture.lightbox}>
             <div className={`${furniture.lit} ${styles.poster}`}>
               <PosterMotif id={poster.id} />
               <h3>{poster.title}</h3>
