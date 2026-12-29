@@ -264,6 +264,8 @@ export const ui = {
   station: {
     routeMap: "Wingyan Line route map",
     backToTrain: "Back to train",
+    // The title on the Experience station's route strip
+    careerLine: "Career line",
     exit: "Exit",
     resumePreview: "Resume preview",
     openResume: "Open the resume in a new tab",
