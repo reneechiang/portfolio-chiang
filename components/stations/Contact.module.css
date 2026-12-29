@@ -1,0 +1,233 @@
+/* The reader on the left, the card beside it */
+.stand {
+  --tap-x: -6rem;
+  --tap-y: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 2.5rem;
+}
+
+/* The card reader: a blue post with a yellow pad and a light on top, like
+   the ones on the fare gates */
+.reader {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  flex: none;
+  width: 7rem;
+  padding: 0.875rem 0 1.25rem;
+  border: 2px solid var(--ink);
+  border-radius: 0.75rem;
+  background: var(--gate-blue);
+  box-shadow: 0 0.375rem 0.75rem rgb(0 0 0 / 0.2);
+}
+
+.light {
+  width: 0.875rem;
+  height: 0.875rem;
+  border-radius: 50%;
+  background: var(--platform-yellow);
+}
+
+/* The light flashes green twice, then stays green */
+.lit {
+  background: var(--gate-green);
+  box-shadow: 0 0 0.75rem var(--gate-green);
+  animation: flash 500ms steps(2) 2;
+}
+
+@keyframes flash {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.pad {
+  width: 4.5rem;
+  padding: 0.5rem;
+  border-radius: 0.75rem;
+  background: var(--platform-yellow);
+  fill: none;
+  stroke: var(--sign-navy);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+
+.side {
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(28rem, 100%);
+}
+
+.tap {
+  width: 100%;
+  perspective: 80rem;
+}
+
+.tapIn {
+  animation: tap-in 500ms 600ms ease-in both;
+}
+
+.tapOut {
+  animation: tap-out 450ms 200ms ease-out both;
+}
+
+@keyframes tap-in {
+  to {
+    transform: translate(var(--tap-x), var(--tap-y)) rotate(-4deg);
+  }
+}
+
+@keyframes tap-out {
+  from {
+    transform: translate(var(--tap-x), var(--tap-y)) rotate(-4deg);
+  }
+}
+
+/* Both faces sit in the same grid cell, so the card is as tall as the taller
+   face, and each hides when turned away */
+.card {
+  display: grid;
+  transform-style: preserve-3d;
+}
+
+.turning {
+  transition: transform 700ms ease-in-out;
+}
+
+.flipped {
+  transform: rotateY(180deg);
+}
+
+.front,
+.back {
+  grid-area: 1 / 1;
+  backface-visibility: hidden;
+}
+
+.front {
+  display: block;
+  width: 100%;
+  filter: drop-shadow(0 0.375rem 0.5rem rgb(0 0 0 / 0.2));
+}
+
+/* The back: cream, with a red band across the top, as on the drawn card */
+.back {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  border-radius: 1.5rem;
+  color: var(--lit-ink);
+  background: var(--lit-panel);
+  box-shadow: 0 0.375rem 0.75rem rgb(0 0 0 / 0.2);
+  transform: rotateY(180deg);
+}
+
+.back :focus-visible {
+  outline-color: var(--lit-ink);
+}
+
+.band {
+  justify-self: stretch;
+  padding: 0.75rem 1.5rem;
+  color: var(--sign-cream);
+  background: var(--line-red);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+.contacts {
+  justify-self: stretch;
+  margin: 1rem 1.5rem 0.75rem;
+}
+
+/* Each line is written on a ruled line, as on the drawn card */
+.contacts > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  padding: 0.375rem 0;
+  border-bottom: 1px solid var(--pencil);
+}
+
+.contacts dt {
+  flex: 0 0 5.5rem;
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+}
+
+.contacts dd {
+  overflow-wrap: anywhere;
+}
+
+.contacts a {
+  color: inherit;
+}
+
+.back > :last-child {
+  margin: 0 1.5rem 1.25rem;
+}
+
+.turn {
+  padding: 0.5rem 1.25rem;
+  border: 0;
+  border-radius: 999px;
+  color: var(--sign-cream);
+  background: var(--sign-navy);
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.turn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* On narrow screens the reader sits above the card */
+@media (max-width: 600px) {
+  .stand {
+    --tap-x: 0;
+    --tap-y: -4rem;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lit,
+  .tapIn,
+  .tapOut {
+    animation: none;
+  }
+
+  .turning {
+    transition: none;
+  }
+}
+
+@media print {
+  .reader,
+  .front,
+  .turn {
+    display: none;
+  }
+
+  .card,
+  .back {
+    transform: none;
+  }
+
+  .back {
+    border: 0;
+    box-shadow: none;
+  }
+
+  .band {
+    display: none;
+  }
+}

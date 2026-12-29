@@ -50,7 +50,9 @@ export const experience = [
   },
 ];
 
-// `award` and `note` are optional.
+// `award`, `note`, `highlights` (up to three lines) and `screenshots` are
+// optional. Each screenshot is { src, alt, width, height }, with its file in
+// public/images/projects/.
 export const projects = [
   {
     id: "roradar",
@@ -90,10 +92,12 @@ export const projects = [
   },
 ];
 
-// `exit` is the letter on the Skills station's exit sign.
+// `exit` is the letter on the Skills station's exit sign, and `icon` names
+// the pictogram on each of the group's tiles (see components/art/Pictograms.js).
 export const skills = [
   {
     exit: "A",
+    icon: "code",
     group: "Languages",
     items: [
       "Python",
@@ -110,11 +114,13 @@ export const skills = [
   },
   {
     exit: "B",
+    icon: "blocks",
     group: "Frameworks & Libraries",
     items: ["React", "Next.js", "Node.js", "Tailwind CSS"],
   },
   {
     exit: "C",
+    icon: "tools",
     group: "Developer Tools",
     items: [
       "Git",
@@ -130,6 +136,7 @@ export const skills = [
   },
   {
     exit: "D",
+    icon: "chart",
     group: "Data & Analytics",
     items: ["Tableau", "Power BI", "Excel"],
   },
@@ -264,10 +271,22 @@ export const ui = {
   station: {
     routeMap: "Wingyan Line route map",
     backToTrain: "Back to train",
+    // The title on the Experience station's route strip
+    careerLine: "Career line",
+    // On each Projects poster, followed by the project's name for screen
+    // readers, and on its detail card
+    viewProject: "View project",
+    close: "Close",
     exit: "Exit",
     resumePreview: "Resume preview",
     openResume: "Open the resume in a new tab",
     printTicket: "Print ticket",
+    // The sign over the Resume station's window, and the printed ticket
+    serviceCentre: "Customer Service",
+    ticketTitle: "Resume",
+    ticketNote: "Tap to download again",
+    // Flips the Wingyan card at the Contact station
+    turnOver: "Turn over the card",
     copyEmail: "Copy email",
     copied: "Copied",
   },
