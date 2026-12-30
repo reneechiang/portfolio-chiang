@@ -213,6 +213,11 @@ export const art = {
     addValue: "Add Value",
     tickets: "Tickets",
   },
+  // Neon shop signs on the street corner seen from the train at night:
+  // what each shop is, no brands
+  street: {
+    neon: ["Noodles", "Pharmacy", "Hotel", "Bakery", "Tea House"],
+  },
   // The platform at each section station
   station: {
     exit: "Exit",

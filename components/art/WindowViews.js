@@ -419,6 +419,49 @@ for (let x = 0; x < TILE; ) {
 }
 const street = 300;
 
+// At night, the shophouses with a hanging sign also have a neon sign across
+// their upper floors, its word from the content file, in red or teal by
+// turns
+const neonWords = art.street.neon;
+const neonSigns = shophouses
+  .filter((b) => b.sign)
+  .map((b, i) => ({
+    x: b.x + 14,
+    y: b.top + 46,
+    word: neonWords[i % neonWords.length],
+    colour: i % 2 ? "var(--neon-teal)" : "var(--neon-red)",
+  }));
+// And some flats are lit: a scatter over the windows between the balconies
+const flatRandom = seededRandom(37);
+let litFlats = "";
+for (const b of shophouses) {
+  for (let y = b.top + 34; y < 240; y += 40) {
+    for (let x = b.x + 22; x < b.x + b.width - 30; x += 34) {
+      if (flatRandom() < 0.3) litFlats += `M${x + 3} ${y - 26}h28v18h-28z`;
+    }
+  }
+}
+
+// A red taxi parked at the kerb, its front to the left, standing on the
+// street at y 300, with its roof sign and lamps lit
+function Taxi({ x }) {
+  return (
+    <g>
+      <path d={`M${x + 4} 300V284Q${x + 4} 280 ${x + 10} 279H${x + 20}L${x + 30} 268H${x + 62}L${x + 72} 279Q${x + 84} 280 ${x + 84} 288V300Z`} fill="var(--line-red)" />
+      <path d={`M${x + 24} 279L${x + 32} 271H${x + 46}V279ZM${x + 50} 279V271H${x + 60}L${x + 68} 279Z`} fill="var(--sky)" />
+      <Ink>
+        <path d={`M${x + 4} 300V284Q${x + 4} 280 ${x + 10} 279H${x + 20}L${x + 30} 268H${x + 62}L${x + 72} 279Q${x + 84} 280 ${x + 84} 288V300`} />
+        <circle cx={x + 18} cy="300" r="6" fill="var(--paper)" />
+        <circle cx={x + 70} cy="300" r="6" fill="var(--paper)" />
+      </Ink>
+      <rect x={x + 39} y="262" width="14" height="6" rx="2" fill="var(--window-light)" />
+      <rect x={x + 37} y="260" width="18" height="10" rx="3" fill="var(--window-light)" filter="url(#glow)" opacity="0.7" />
+      <circle cx={x + 6} cy="288" r="2.5" fill="var(--window-light)" />
+      <circle cx={x + 2} cy="288" r="8" fill="var(--window-light)" filter="url(#glow)" opacity="0.7" />
+    </g>
+  );
+}
+
 function StreetSky() {
   return (
     <>
@@ -472,6 +515,34 @@ function Shophouses() {
         })}
         <path d={`M0 ${street}H${TILE}`} />
       </Ink>
+      {/* At night: lit flats, glowing shop fronts under the awnings, neon
+          signs, and red taxis parked along the kerb */}
+      <Night>
+        <path d={litFlats} fill="var(--window-light)" opacity="0.4" />
+        {shophouses.map((b) => (
+          <g key={b.x}>
+            <rect x={b.x + 18} y="266" width={b.width - 36} height={street - 266} fill="var(--window-light)" opacity="0.6" />
+            <ellipse cx={b.x + b.width / 2} cy={street + 6} rx={b.width / 2} ry="14" fill="url(#light-pool)" />
+            {b.sign && (
+              <rect x={b.x + b.width - 34} y="120" width="22" height="96" rx="3" fill="none" stroke="var(--neon-teal)" strokeWidth="2" />
+            )}
+          </g>
+        ))}
+        {neonSigns.map((n) => (
+          <g key={n.x}>
+            <rect x={n.x} y={n.y} width="104" height="30" rx="4" fill="var(--sign-navy)" />
+            <rect x={n.x + 3} y={n.y + 3} width="98" height="24" rx="3" fill="none" stroke={n.colour} strokeWidth="1.5" />
+            <text x={n.x + 52} y={n.y + 21} textAnchor="middle" fill={n.colour} stroke={n.colour} strokeWidth="4" filter="url(#glow)" className={styles.neon}>
+              {n.word}
+            </text>
+            <text x={n.x + 52} y={n.y + 21} textAnchor="middle" fill={n.colour} className={styles.neon}>
+              {n.word}
+            </text>
+          </g>
+        ))}
+        <Taxi x={260} />
+        <Taxi x={1080} />
+      </Night>
     </>
   );
 }
@@ -500,6 +571,15 @@ function Tram() {
         ))}
         <path d={`M${x + 30} 296V304M${x + 250} 296V304`} strokeWidth="6" />
       </Ink>
+      {/* At night the tram is lit inside: warm windows, glowing */}
+      <Night>
+        <path
+          d={[0, 1, 2, 3, 4, 5].map((i) => `M${x + 14 + i * 44} 164h34v30h-34zM${x + 14 + i * 44} 228h34v34h-34z`).join("")}
+          fill="var(--window-light)"
+          opacity="0.7"
+        />
+        <rect x={x} y="160" width="280" height="110" fill="var(--window-light)" filter="url(#glow)" opacity="0.25" />
+      </Night>
     </>
   );
 }
@@ -516,6 +596,12 @@ function Kerbside() {
           <rect x={x - 40} y="26" width="20" height="10" rx="3" fill="var(--sign-cream)" />
         </g>
       ))}
+      {/* Lit lamps at night */}
+      <Night>
+        {every(800, 180).map((x) => (
+          <circle key={x} cx={x - 30} cy="31" r="16" fill="var(--window-light)" filter="url(#glow)" stroke="none" />
+        ))}
+      </Night>
     </Ink>
   );
 }
