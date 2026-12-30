@@ -143,6 +143,19 @@ for (const cluster of [80, 560, 1080]) {
 }
 const towerBottom = 250;
 
+// At night about a third of the flats have their lights on: a small window
+// on each floor, every 9 units across, lit or not at random. One path for
+// all of them. A random of its own, so the towers above stay where they are.
+const litRandom = seededRandom(13);
+let litWindows = "";
+for (const t of towers) {
+  for (let y = t.top + 15; y < towerBottom - 4; y += 12) {
+    for (let x = t.x + 7; x < t.x + t.width - 9; x += 9) {
+      if (litRandom() < 0.35) litWindows += `M${x} ${y}h5v6h-5z`;
+    }
+  }
+}
+
 function HillsideSky() {
   return (
     <>
@@ -153,6 +166,10 @@ function HillsideSky() {
         {/* Mist along the foot of the mountains */}
         <rect x="0" y="112" width={TILE} height="40" fill="var(--paper)" opacity="0.5" />
       </Wash>
+      {/* The far mountains fade into the dark at night */}
+      <Night>
+        <path d={mountains.fill} fill="var(--paper)" opacity="0.45" />
+      </Night>
       <Ink className={far}>
         <path d={mountains.line} opacity="0.6" />
       </Ink>
@@ -204,6 +221,11 @@ function HillsideTowers() {
           );
         })}
       </Ink>
+      {/* Lit flats at night, with a soft glow round them */}
+      <Night>
+        <path d={litWindows} fill="var(--window-light)" filter="url(#glow)" opacity="0.5" />
+        <path d={litWindows} fill="var(--window-light)" />
+      </Night>
     </>
   );
 }
