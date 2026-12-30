@@ -264,6 +264,26 @@ for (const cluster of [120, 700, 1180]) {
   }
 }
 const waterLine = 150;
+
+// At night: lit office windows across the skyline, in rows every 8 units
+const officeRandom = seededRandom(29);
+let officeWindows = "";
+for (const b of skyline) {
+  for (let y = b.top + 5; y < waterLine - 6; y += 8) {
+    for (let x = b.x + 3; x < b.x + b.width - 5; x += 6) {
+      if (officeRandom() < 0.4) officeWindows += `M${x} ${y}h3v4h-3z`;
+    }
+  }
+}
+// Lights along the far shore, warm and teal, each with its reflection
+// trailing down the water in broken streaks
+const shoreLights = Array.from({ length: 22 }, (_, i) => ({
+  x: round(i * (TILE / 22) + officeRandom() * 40),
+  teal: officeRandom() < 0.3,
+}));
+const streaks = (x) =>
+  [8, 18, 30, 44, 60].map((dy, i) => `M${x - 4 + i} ${waterLine + dy}h${8 - i * 1.4}`).join("");
+
 const waves = Array.from({ length: 40 }, () => ({
   x: round(harbourRandom() * TILE),
   y: round(waterLine + 16 + harbourRandom() * 110),
@@ -286,6 +306,10 @@ function HarbourSky() {
           <rect key={i} x={b.x} y={b.top} width={b.width} height={waterLine - b.top} opacity="0.6" />
         ))}
       </Ink>
+      <Night>
+        <path d={officeWindows} fill="var(--window-light)" filter="url(#glow)" opacity="0.5" />
+        <path d={officeWindows} fill="var(--window-light)" opacity="0.9" />
+      </Night>
     </>
   );
 }
@@ -316,6 +340,20 @@ function HarbourWater() {
         <path d={verticals([1084, 1100, 1116, 1132, 1148, 1164, 1180], 126, 138) + verticals([1104, 1120, 1136, 1152], 106, 116)} />
         <rect x="1180" y="88" width="10" height="14" fill="var(--line-red)" />
       </Ink>
+      {/* At night: shore lights and their reflections, and the ferry's
+          cabins lit, glowing on the water under it */}
+      <Night>
+        {shoreLights.map(({ x, teal }) => (
+          <g key={x} fill={teal ? "var(--neon-teal)" : "var(--window-light)"} stroke={teal ? "var(--neon-teal)" : "var(--window-light)"}>
+            <circle cx={x} cy={waterLine - 2} r="2" stroke="none" />
+            <path d={streaks(x)} strokeWidth="2" opacity="0.6" />
+          </g>
+        ))}
+        <ellipse cx="1135" cy="178" rx="90" ry="14" fill="url(#light-pool)" />
+        <path d="M1072 124h126v16h-126zM1092 104h82v12h-82z" fill="var(--window-light)" filter="url(#glow)" opacity="0.6" />
+        <path d="M1072 124h126v16h-126zM1092 104h82v12h-82z" fill="var(--window-light)" opacity="0.75" />
+        <path d={verticals([1084, 1100, 1116, 1132, 1148, 1164, 1180], 124, 140) + verticals([1104, 1120, 1136, 1152], 104, 116)} stroke="var(--paper)" strokeWidth="2" />
+      </Night>
     </>
   );
 }
@@ -337,6 +375,16 @@ function Promenade() {
           </g>
         ))}
       </Ink>
+      {/* The lamps are lit at night: a glow round each, and a pool of light
+          on the promenade below */}
+      <Night>
+        {every(800, 520).map((x) => (
+          <g key={x}>
+            <circle cx={x + 33} cy="64" r="16" fill="var(--window-light)" filter="url(#glow)" />
+            <ellipse cx={x + 33} cy="300" rx="120" ry="18" fill="url(#light-pool)" />
+          </g>
+        ))}
+      </Night>
     </>
   );
 }
