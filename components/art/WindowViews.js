@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { art, stations } from "@/content/content";
-import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import { Ink, Night, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./WindowViews.module.css";
 
 // What the windows look out on between stations: a tunnel, or one of three
@@ -78,6 +78,12 @@ function TunnelWall() {
         ))}
         <rect x="0" y="262" width={TILE} height={H - 262} fill="var(--ink)" opacity="0.2" />
       </Wash>
+      {/* At night the light ink would make the walls and stains pale grey,
+          so dark paper goes back over them: near-black, as in a real
+          tunnel, with only the lines showing */}
+      <Night>
+        <rect x="0" y="0" width={TILE} height={H} fill="var(--paper)" opacity="0.85" />
+      </Night>
       <Ink className={far}>
         {/* Joints between the tunnel's lining rings, and the walkway edge */}
         <path d={verticals(every(160), 0, 262)} opacity="0.7" />
@@ -100,6 +106,13 @@ function TunnelLights() {
           <ellipse key={x} cx={x + 35} cy="36" rx="130" ry="44" fill="var(--platform-yellow)" opacity="0.4" />
         ))}
       </Wash>
+      {/* At night each lamp is a bright streak, blurred along the way the
+          train is moving */}
+      <Night>
+        {every(800, 200).map((x) => (
+          <rect key={x} x={x - 120} y="24" width="310" height="24" rx="12" fill="var(--window-light)" filter="url(#glow)" />
+        ))}
+      </Night>
       <Ink>
         {every(800, 200).map((x) => (
           <rect key={x} x={x} y="30" width="70" height="12" rx="4" fill="var(--sign-cream)" />
