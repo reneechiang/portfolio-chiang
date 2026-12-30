@@ -7,6 +7,7 @@
   cursor: pointer;
 }
 
+/* A station clock: an ink rim, a cream face, tick marks and two hands */
 .clock {
   display: block;
   width: 100%;
@@ -19,13 +20,23 @@
 
 .face {
   fill: var(--sign-cream);
+  stroke: none;
+}
+
+.ticks {
+  stroke-width: 1;
+}
+
+.pin {
+  fill: var(--ink);
+  stroke: none;
 }
 
 .moon {
   display: none;
 }
 
-/* Dark lines on a lit face */
+/* At night the face is lit from behind, with dark lines and a small moon */
 :global(html[data-theme="night"]) .clock {
   stroke: var(--sign-navy);
 }
@@ -34,10 +45,15 @@
   fill: var(--window-light);
 }
 
+:global(html[data-theme="night"]) .pin {
+  fill: var(--sign-navy);
+}
+
 :global(html[data-theme="night"]) .moon {
   display: block;
   fill: var(--sign-navy);
   stroke: none;
+  opacity: 0.6;
 }
 
 /* The glow is part of the ride; the recruiter page stays flat */
