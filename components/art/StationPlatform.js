@@ -2,7 +2,7 @@
 
 import { memo } from "react";
 import { art } from "@/content/content";
-import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import { Ink, Night, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./StationPlatform.module.css";
 
 // A station's platform, seen from the train doors just after stepping off:
@@ -136,6 +136,10 @@ function Bin({ x }) {
 function StationMap({ x, y }) {
   return (
     <g>
+      {/* Lit from inside, it glows at night */}
+      <Night>
+        <rect x={x - 8} y={y - 8} width="276" height="216" fill="var(--sign-cream)" filter="url(#glow)" opacity="0.3" />
+      </Night>
       <Wash>
         <rect x={x} y={y} width="260" height="200" fill="var(--sign-cream)" opacity="0.9" />
         <rect x={x + 20} y={y + 70} width="220" height="56" fill="var(--sky)" opacity="0.6" />
@@ -173,6 +177,10 @@ function HelpPoint({ x, y }) {
         <path d={`M${x + 22} ${y + 50}H${x + 54}M${x + 22} ${y + 58}H${x + 54}M${x + 22} ${y + 66}H${x + 54}M${x + 22} ${y + 74}H${x + 54}`} className={far} />
         <circle cx={x + 38} cy={y + 102} r="12" fill="var(--line-red)" />
       </Ink>
+      {/* The call button is lit at night */}
+      <Night>
+        <circle cx={x + 38} cy={y + 102} r="16" fill="var(--line-red)" filter="url(#glow)" />
+      </Night>
       <text x={x + 38} y={y + 22} textAnchor="middle" className={styles.help}>
         {art.station.help}
       </text>
@@ -180,15 +188,30 @@ function HelpPoint({ x, y }) {
   );
 }
 
-// A wall clock: hands at ten past ten, like a shop display
+// A wall clock: hands at ten past ten, like a shop display. At night its
+// face is lit from behind, with dark hands on it.
 function Clock({ x, y }) {
+  const hands = `M${x} ${y}L${x - 18} ${y - 12}M${x} ${y}L${x + 22} ${y - 18}`;
+  const ticks = `M${x} ${y - 32}V${y - 26}M${x + 32} ${y}H${x + 26}M${x} ${y + 32}V${y + 26}M${x - 32} ${y}H${x - 26}`;
   return (
-    <Ink>
-      <circle cx={x} cy={y} r="44" fill="var(--paper)" />
-      <circle cx={x} cy={y} r="36" className={far} />
-      <path d={`M${x} ${y}L${x - 18} ${y - 12}M${x} ${y}L${x + 22} ${y - 18}`} />
-      <path d={`M${x} ${y - 32}V${y - 26}M${x + 32} ${y}H${x + 26}M${x} ${y + 32}V${y + 26}M${x - 32} ${y}H${x - 26}`} />
-    </Ink>
+    <g>
+      <Ink>
+        <circle cx={x} cy={y} r="44" fill="var(--paper)" />
+      </Ink>
+      <Night>
+        <circle cx={x} cy={y} r="44" fill="var(--window-light)" filter="url(#glow)" opacity="0.5" />
+        <circle cx={x} cy={y} r="42" fill="var(--window-light)" />
+      </Night>
+      <Ink>
+        <circle cx={x} cy={y} r="44" />
+        <circle cx={x} cy={y} r="36" className={far} />
+        <path d={hands} />
+        <path d={ticks} />
+        <Night>
+          <path d={hands + ticks} stroke="var(--sign-navy)" />
+        </Night>
+      </Ink>
+    </g>
   );
 }
 
@@ -240,6 +263,15 @@ function StationPlatform({ id, avatar = null }) {
         <path d={tileJoints} opacity="0.4" />
         <path d={slats} opacity="0.6" />
       </Ink>
+
+      {/* At night the strip lights glow and cast pools of light down the
+          floor below them */}
+      <Night>
+        <path d={lights.join("")} fill="var(--window-light)" filter="url(#glow)" opacity="0.8" />
+        {[600, 1320].map((x) => (
+          <ellipse key={x} cx={x} cy="900" rx="380" ry="90" fill="url(#light-pool)" />
+        ))}
+      </Night>
 
       <Ink>
         {/* The ceiling's edge, its strip lights, and the wall's foot */}
