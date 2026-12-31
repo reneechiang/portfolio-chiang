@@ -37,8 +37,9 @@ export default function Contact() {
       <div className={styles.reader} aria-hidden="true">
         <span className={lit ? `${styles.light} ${styles.lit}` : styles.light} />
         <svg viewBox="0 0 40 40" className={styles.pad}>
-          {/* A generic contactless mark: three short arcs */}
-          <path d="M18 13a8 8 0 0 1 0 14M23 9a14 14 0 0 1 0 22M28 5a20 20 0 0 1 0 30" />
+          {/* A generic contactless mark: three short arcs, centred on the
+              pad (they reach from x 11.6 to 28.4) */}
+          <path d="M11.6 13a8 8 0 0 1 0 14M16.6 9a14 14 0 0 1 0 22M21.6 5a20 20 0 0 1 0 30" />
         </svg>
       </div>
 

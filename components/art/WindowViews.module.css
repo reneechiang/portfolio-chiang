@@ -44,3 +44,10 @@
   font-size: 46px;
   fill: var(--ink);
 }
+
+/* Neon lettering on the street's shop signs at night */
+.neon {
+  font-family: var(--font-klee-one), cursive;
+  font-weight: 600;
+  font-size: 19px;
+}

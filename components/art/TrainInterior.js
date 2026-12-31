@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { art, stations } from "@/content/content";
-import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import { Ink, Night, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./TrainInterior.module.css";
 
 // Inside the carriage, a few steps back from one set of doors, where the
@@ -309,6 +309,19 @@ function WindowFrame({ x }) {
       <rect x={x + 14} y="354" width="372" height="222" rx="24" />
       {/* The rail across the top of the glass */}
       <path d={`M${x + 14} 392H${x + 386}`} />
+      {/* At night the glass is dark, so the lit carriage shows in it: the
+          ceiling lights, a pole, a row of handles and the bench backs
+          opposite, faint and warm */}
+      <Night>
+        <g opacity="0.22" stroke="var(--window-light)" fill="none">
+          <path d={`M${x + 24} 366H${x + 376}`} strokeWidth="6" />
+          <path d={`M${x + 290} 396V576`} strokeWidth="10" />
+          {[60, 140, 220, 300].map((dx) => (
+            <path key={dx} d={`M${x + dx} 400l-10 22h20z`} strokeWidth="3" />
+          ))}
+          <path d={`M${x + 14} 540q46 -22 93 0t93 0t93 0t93 0`} strokeWidth="3" />
+        </g>
+      </Night>
     </g>
   );
 }
@@ -337,6 +350,17 @@ function TrainInterior({ layered = false }) {
         <path d="M281 187V173L292 184Z" fill="var(--line-red)" opacity="0.7" />
         <rect x="1360" y="142" width="320" height="50" fill="var(--sky)" opacity="0.5" />
       </Wash>
+      {/* At night the carriage is lit warm from inside: a faint warm tint
+          over the walls (not the windows), and the light panels glow */}
+      <Night>
+        <path d={wall} fill="var(--window-light)" fillRule="evenodd" opacity="0.06" />
+        <path
+          d={lightPanels.map((x) => `M${x} 18h190v26h-190z`).join("")}
+          fill="var(--window-light)"
+          filter="url(#glow)"
+          opacity="0.7"
+        />
+      </Night>
       {lightPanels.map((x) => (
         <rect key={x} x={x} y="18" width="190" height="26" rx="3" fill="var(--sign-cream)" />
       ))}
@@ -477,6 +501,10 @@ function TrainInterior({ layered = false }) {
         <path d="M0 900H1920" />
         <path d="M760 914H1160" className={far} />
       </Ink>
+      {/* Warm light on the floor under the lights, at night */}
+      <Night>
+        <ellipse cx="960" cy="990" rx="1100" ry="110" fill="url(#light-pool)" />
+      </Night>
       <g>
         {speckles.map((s, i) => (
           <circle key={i} cx={s.x} cy={s.y} r={s.r} fill="var(--pencil)" opacity="0.5" />

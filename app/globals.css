@@ -191,3 +191,10 @@ html[data-view="ride"] body::after {
     display: none;
   }
 }
+
+/* Switching day and night crossfades the whole screen over 600 ms, as if
+   the station lights dim (ThemeToggle starts it, only with motion allowed) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 600ms;
+}

@@ -85,6 +85,15 @@ export default function SketchDefs() {
         <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
           <feGaussianBlur stdDeviation="12" />
         </filter>
+
+        {/* Light pool: warm light fading out from the middle, for the soft
+            pools lamps and lit windows cast at night. Used as a fill on an
+            ellipse, so it needs no blur. */}
+        <radialGradient id="light-pool">
+          <stop offset="0" stopColor="var(--window-light)" stopOpacity="0.6" />
+          <stop offset="0.5" stopColor="var(--window-light)" stopOpacity="0.25" />
+          <stop offset="1" stopColor="var(--window-light)" stopOpacity="0" />
+        </radialGradient>
       </defs>
     </svg>
   );

@@ -1,6 +1,6 @@
 import { art, stations } from "@/content/content";
 import { TrainIcon } from "./Pictograms";
-import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import { Ink, Night, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./Gate.module.css";
 
 // The open station concourse behind the fare gates, seen straight on: a
@@ -47,6 +47,17 @@ for (const y of [190, 170, 138, 90, 12]) {
     lightStrips.push(`M${x1} ${y}H${x2}V${round(y + 3 * k)}H${x1}Z`);
   }
 }
+
+// The shops along the back wall, by their left and right edges in the wall's
+// full-size units. At night each is lit warm from inside and spills a pool
+// of light onto the floor in front.
+const litShops = [
+  [-75, 340],
+  [340, 690],
+  [690, 1240],
+  [1240, 1575],
+];
+const toCanvas = (x) => round(vanish.x + (x - vanish.x) * wallScale);
 
 // Floor tile seams: rows close together far away, wider near the viewer,
 // and lines running toward the vanishing point.
@@ -777,6 +788,12 @@ function BackWall() {
           <circle key={x} cx={x} cy={band - 16} r="7" className={far} />
         ))}
       </Ink>
+      {/* Warm light inside each shop at night */}
+      <Night>
+        {litShops.map(([x1, x2]) => (
+          <ellipse key={x1} cx={(x1 + x2) / 2} cy="470" rx={(x2 - x1) * 0.6} ry="300" fill="url(#light-pool)" />
+        ))}
+      </Night>
       <Bank x={-480} />
       <Bakery x={-75} />
       <Cafe x={340} />
@@ -1000,6 +1017,10 @@ export default function Concourse() {
       <Ink className={far}>
         <path d={slats} opacity="0.45" />
       </Ink>
+      {/* At night the strips glow; one blurred shape for all of them */}
+      <Night>
+        <path d={lightStrips.join("")} fill="var(--window-light)" filter="url(#glow)" opacity="0.9" />
+      </Night>
       {lightStrips.map((d) => (
         <path key={d} d={d} fill="var(--sign-cream)" />
       ))}
@@ -1029,6 +1050,18 @@ export default function Concourse() {
           opacity={s.red ? 0.35 : 0.5}
         />
       ))}
+      <Night>
+        {litShops.map(([x1, x2]) => (
+          <ellipse
+            key={x1}
+            cx={(toCanvas(x1) + toCanvas(x2)) / 2}
+            cy={wallBottom + 14}
+            rx={(toCanvas(x2) - toCanvas(x1)) * 0.6}
+            ry="44"
+            fill="url(#light-pool)"
+          />
+        ))}
+      </Night>
       <Ink className={far}>
         <path d={seams} opacity="0.5" />
         <line x1="0" y1={wallBottom} x2="1920" y2={wallBottom} />

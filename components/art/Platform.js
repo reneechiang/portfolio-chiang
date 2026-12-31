@@ -4,7 +4,7 @@ import { memo, useLayoutEffect, useRef } from "react";
 import { art, stations } from "@/content/content";
 import { TrainIcon } from "./Pictograms";
 import Train, { trainStart } from "./Train";
-import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import { Ink, Night, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./Platform.module.css";
 
 // The starting platform, seen straight on: ceiling, signs, glass platform
@@ -196,7 +196,7 @@ export function ScreenDoorLeaf({ id, numbered = false }) {
         <path d="M14 306H176M14 314H176" />
         <line x1="40" y1="370" x2="120" y2="250" className={far} />
         <NoEntrySticker x={150} y={190} />
-        {numbered && <rect x="22" y="24" width="46" height="24" rx="2" fill="var(--paper)" />}
+        {numbered && <rect x="22" y="24" width="46" height="24" rx="2" fill="var(--sign-cream)" />}
       </Ink>
       {numbered && (
         <text x="45" y="42" textAnchor="middle" className={styles.doorNumber}>
@@ -310,6 +310,10 @@ function NextTrainScreen({ liveBoard }) {
   const rows = [56, 96];
   return (
     <g id="next-train-board">
+      {/* At night the screen glows softly into the dark around it */}
+      <Night>
+        <rect x="1300" y="14" width="400" height="176" rx="10" fill="var(--sign-cream)" filter="url(#glow)" opacity="0.3" />
+      </Night>
       <rect x="1300" y="14" width="400" height="176" rx="10" fill="var(--sign-navy)" />
       <rect x="1312" y="26" width="376" height="152" fill="var(--paper)" />
       <rect x="1312" y="26" width="376" height="30" fill="var(--gate-blue)" />
@@ -457,6 +461,20 @@ function Platform({ trainIn = false, avatar = null, liveBoard = false, layer = "
             <rect x="0" y="918" width="1920" height="36" fill="var(--platform-yellow)" opacity="0.35" />
           </Wash>
 
+          {/* At night: the light strip glows, and casts pools of light on the
+              floor; the dark boarding strips get a lighter wash so they don't
+              vanish into the dark floor */}
+          <Night>
+            <rect x="0" y="150" width="1920" height="40" fill="var(--window-light)" opacity="0.35" />
+            <rect x="0" y="156" width="1920" height="28" fill="var(--window-light)" filter="url(#glow)" opacity="0.5" />
+            {[300, 960, 1620].map((x) => (
+              <ellipse key={x} cx={x} cy="900" rx="420" ry="80" fill="url(#light-pool)" />
+            ))}
+            {boardingStrips.map(({ shape }) => (
+              <path key={shape} d={shape} fill="var(--pencil)" opacity="0.6" />
+            ))}
+          </Night>
+
           <Ink>
             {/* Ceiling slats and the light strip under them */}
             <path d={slats} className={far} opacity="0.6" />
@@ -513,6 +531,10 @@ function Platform({ trainIn = false, avatar = null, liveBoard = false, layer = "
             <FloorArrow x={805} y={861} direction="up" />
             <FloorArrow x={870} y={861} direction="up" />
             <FloorArrow x={960} y={861} direction="down" fill="var(--hills)" />
+            {/* The green "out" arrow is too dark to see at night */}
+            <Night>
+              <FloorArrow x={960} y={861} direction="down" fill="var(--gate-green)" />
+            </Night>
             <FloorArrow x={1050} y={861} direction="up" />
             <FloorArrow x={1115} y={861} direction="up" />
 

@@ -17,3 +17,15 @@
   stroke: var(--pencil);
   stroke-width: 1;
 }
+
+/* Night-only drawing, shown when the page is in night mode (screen only, so
+   print stays in the day colours) */
+.night {
+  display: none;
+}
+
+@media screen {
+  :global(html[data-theme="night"]) .night {
+    display: inline;
+  }
+}

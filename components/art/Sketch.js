@@ -24,6 +24,13 @@ export function Ink({ children, className = "", fine = false }) {
   );
 }
 
+// Drawing that only shows at night: lit windows, glows, light pools. The
+// colours already swap through the CSS variables; this is for the extra
+// things that are only there after dark.
+export function Night({ children }) {
+  return <g className={styles.night}>{children}</g>;
+}
+
 // A tiny seeded random number generator, so scattered details (like floor
 // speckles) land in the same places on the server and in the browser.
 export function seededRandom(seed) {

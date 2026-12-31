@@ -1,6 +1,6 @@
 import { memo } from "react";
 import { art, stations } from "@/content/content";
-import { Ink, Wash, far, round, seededRandom } from "./Sketch";
+import { Ink, Night, Wash, far, round, seededRandom } from "./Sketch";
 import styles from "./WindowViews.module.css";
 
 // What the windows look out on between stations: a tunnel, or one of three
@@ -78,6 +78,12 @@ function TunnelWall() {
         ))}
         <rect x="0" y="262" width={TILE} height={H - 262} fill="var(--ink)" opacity="0.2" />
       </Wash>
+      {/* At night the light ink would make the walls and stains pale grey,
+          so dark paper goes back over them: near-black, as in a real
+          tunnel, with only the lines showing */}
+      <Night>
+        <rect x="0" y="0" width={TILE} height={H} fill="var(--paper)" opacity="0.85" />
+      </Night>
       <Ink className={far}>
         {/* Joints between the tunnel's lining rings, and the walkway edge */}
         <path d={verticals(every(160), 0, 262)} opacity="0.7" />
@@ -100,6 +106,13 @@ function TunnelLights() {
           <ellipse key={x} cx={x + 35} cy="36" rx="130" ry="44" fill="var(--platform-yellow)" opacity="0.4" />
         ))}
       </Wash>
+      {/* At night each lamp is a bright streak, blurred along the way the
+          train is moving */}
+      <Night>
+        {every(800, 200).map((x) => (
+          <rect key={x} x={x - 120} y="24" width="310" height="24" rx="12" fill="var(--window-light)" filter="url(#glow)" />
+        ))}
+      </Night>
       <Ink>
         {every(800, 200).map((x) => (
           <rect key={x} x={x} y="30" width="70" height="12" rx="4" fill="var(--sign-cream)" />
@@ -130,6 +143,19 @@ for (const cluster of [80, 560, 1080]) {
 }
 const towerBottom = 250;
 
+// At night about a third of the flats have their lights on: a small window
+// on each floor, every 9 units across, lit or not at random. One path for
+// all of them. A random of its own, so the towers above stay where they are.
+const litRandom = seededRandom(13);
+let litWindows = "";
+for (const t of towers) {
+  for (let y = t.top + 15; y < towerBottom - 4; y += 12) {
+    for (let x = t.x + 7; x < t.x + t.width - 9; x += 9) {
+      if (litRandom() < 0.35) litWindows += `M${x} ${y}h5v6h-5z`;
+    }
+  }
+}
+
 function HillsideSky() {
   return (
     <>
@@ -140,6 +166,10 @@ function HillsideSky() {
         {/* Mist along the foot of the mountains */}
         <rect x="0" y="112" width={TILE} height="40" fill="var(--paper)" opacity="0.5" />
       </Wash>
+      {/* The far mountains fade into the dark at night */}
+      <Night>
+        <path d={mountains.fill} fill="var(--paper)" opacity="0.45" />
+      </Night>
       <Ink className={far}>
         <path d={mountains.line} opacity="0.6" />
       </Ink>
@@ -191,6 +221,11 @@ function HillsideTowers() {
           );
         })}
       </Ink>
+      {/* Lit flats at night, with a soft glow round them */}
+      <Night>
+        <path d={litWindows} fill="var(--window-light)" filter="url(#glow)" opacity="0.5" />
+        <path d={litWindows} fill="var(--window-light)" />
+      </Night>
     </>
   );
 }
@@ -229,6 +264,26 @@ for (const cluster of [120, 700, 1180]) {
   }
 }
 const waterLine = 150;
+
+// At night: lit office windows across the skyline, in rows every 8 units
+const officeRandom = seededRandom(29);
+let officeWindows = "";
+for (const b of skyline) {
+  for (let y = b.top + 5; y < waterLine - 6; y += 8) {
+    for (let x = b.x + 3; x < b.x + b.width - 5; x += 6) {
+      if (officeRandom() < 0.4) officeWindows += `M${x} ${y}h3v4h-3z`;
+    }
+  }
+}
+// Lights along the far shore, warm and teal, each with its reflection
+// trailing down the water in broken streaks
+const shoreLights = Array.from({ length: 22 }, (_, i) => ({
+  x: round(i * (TILE / 22) + officeRandom() * 40),
+  teal: officeRandom() < 0.3,
+}));
+const streaks = (x) =>
+  [8, 18, 30, 44, 60].map((dy, i) => `M${x - 4 + i} ${waterLine + dy}h${8 - i * 1.4}`).join("");
+
 const waves = Array.from({ length: 40 }, () => ({
   x: round(harbourRandom() * TILE),
   y: round(waterLine + 16 + harbourRandom() * 110),
@@ -251,6 +306,10 @@ function HarbourSky() {
           <rect key={i} x={b.x} y={b.top} width={b.width} height={waterLine - b.top} opacity="0.6" />
         ))}
       </Ink>
+      <Night>
+        <path d={officeWindows} fill="var(--window-light)" filter="url(#glow)" opacity="0.5" />
+        <path d={officeWindows} fill="var(--window-light)" opacity="0.9" />
+      </Night>
     </>
   );
 }
@@ -281,6 +340,20 @@ function HarbourWater() {
         <path d={verticals([1084, 1100, 1116, 1132, 1148, 1164, 1180], 126, 138) + verticals([1104, 1120, 1136, 1152], 106, 116)} />
         <rect x="1180" y="88" width="10" height="14" fill="var(--line-red)" />
       </Ink>
+      {/* At night: shore lights and their reflections, and the ferry's
+          cabins lit, glowing on the water under it */}
+      <Night>
+        {shoreLights.map(({ x, teal }) => (
+          <g key={x} fill={teal ? "var(--neon-teal)" : "var(--window-light)"} stroke={teal ? "var(--neon-teal)" : "var(--window-light)"}>
+            <circle cx={x} cy={waterLine - 2} r="2" stroke="none" />
+            <path d={streaks(x)} strokeWidth="2" opacity="0.6" />
+          </g>
+        ))}
+        <ellipse cx="1135" cy="178" rx="90" ry="14" fill="url(#light-pool)" />
+        <path d="M1072 124h126v16h-126zM1092 104h82v12h-82z" fill="var(--window-light)" filter="url(#glow)" opacity="0.6" />
+        <path d="M1072 124h126v16h-126zM1092 104h82v12h-82z" fill="var(--window-light)" opacity="0.75" />
+        <path d={verticals([1084, 1100, 1116, 1132, 1148, 1164, 1180], 124, 140) + verticals([1104, 1120, 1136, 1152], 104, 116)} stroke="var(--paper)" strokeWidth="2" />
+      </Night>
     </>
   );
 }
@@ -302,6 +375,16 @@ function Promenade() {
           </g>
         ))}
       </Ink>
+      {/* The lamps are lit at night: a glow round each, and a pool of light
+          on the promenade below */}
+      <Night>
+        {every(800, 520).map((x) => (
+          <g key={x}>
+            <circle cx={x + 33} cy="64" r="16" fill="var(--window-light)" filter="url(#glow)" />
+            <ellipse cx={x + 33} cy="300" rx="120" ry="18" fill="url(#light-pool)" />
+          </g>
+        ))}
+      </Night>
     </>
   );
 }
@@ -335,6 +418,49 @@ for (let x = 0; x < TILE; ) {
   x += width;
 }
 const street = 300;
+
+// At night, the shophouses with a hanging sign also have a neon sign across
+// their upper floors, its word from the content file, in red or teal by
+// turns
+const neonWords = art.street.neon;
+const neonSigns = shophouses
+  .filter((b) => b.sign)
+  .map((b, i) => ({
+    x: b.x + 14,
+    y: b.top + 46,
+    word: neonWords[i % neonWords.length],
+    colour: i % 2 ? "var(--neon-teal)" : "var(--neon-red)",
+  }));
+// And some flats are lit: a scatter over the windows between the balconies
+const flatRandom = seededRandom(37);
+let litFlats = "";
+for (const b of shophouses) {
+  for (let y = b.top + 34; y < 240; y += 40) {
+    for (let x = b.x + 22; x < b.x + b.width - 30; x += 34) {
+      if (flatRandom() < 0.3) litFlats += `M${x + 3} ${y - 26}h28v18h-28z`;
+    }
+  }
+}
+
+// A red taxi parked at the kerb, its front to the left, standing on the
+// street at y 300, with its roof sign and lamps lit
+function Taxi({ x }) {
+  return (
+    <g>
+      <path d={`M${x + 4} 300V284Q${x + 4} 280 ${x + 10} 279H${x + 20}L${x + 30} 268H${x + 62}L${x + 72} 279Q${x + 84} 280 ${x + 84} 288V300Z`} fill="var(--line-red)" />
+      <path d={`M${x + 24} 279L${x + 32} 271H${x + 46}V279ZM${x + 50} 279V271H${x + 60}L${x + 68} 279Z`} fill="var(--sky)" />
+      <Ink>
+        <path d={`M${x + 4} 300V284Q${x + 4} 280 ${x + 10} 279H${x + 20}L${x + 30} 268H${x + 62}L${x + 72} 279Q${x + 84} 280 ${x + 84} 288V300`} />
+        <circle cx={x + 18} cy="300" r="6" fill="var(--paper)" />
+        <circle cx={x + 70} cy="300" r="6" fill="var(--paper)" />
+      </Ink>
+      <rect x={x + 39} y="262" width="14" height="6" rx="2" fill="var(--window-light)" />
+      <rect x={x + 37} y="260" width="18" height="10" rx="3" fill="var(--window-light)" filter="url(#glow)" opacity="0.7" />
+      <circle cx={x + 6} cy="288" r="2.5" fill="var(--window-light)" />
+      <circle cx={x + 2} cy="288" r="8" fill="var(--window-light)" filter="url(#glow)" opacity="0.7" />
+    </g>
+  );
+}
 
 function StreetSky() {
   return (
@@ -389,6 +515,34 @@ function Shophouses() {
         })}
         <path d={`M0 ${street}H${TILE}`} />
       </Ink>
+      {/* At night: lit flats, glowing shop fronts under the awnings, neon
+          signs, and red taxis parked along the kerb */}
+      <Night>
+        <path d={litFlats} fill="var(--window-light)" opacity="0.4" />
+        {shophouses.map((b) => (
+          <g key={b.x}>
+            <rect x={b.x + 18} y="266" width={b.width - 36} height={street - 266} fill="var(--window-light)" opacity="0.6" />
+            <ellipse cx={b.x + b.width / 2} cy={street + 6} rx={b.width / 2} ry="14" fill="url(#light-pool)" />
+            {b.sign && (
+              <rect x={b.x + b.width - 34} y="120" width="22" height="96" rx="3" fill="none" stroke="var(--neon-teal)" strokeWidth="2" />
+            )}
+          </g>
+        ))}
+        {neonSigns.map((n) => (
+          <g key={n.x}>
+            <rect x={n.x} y={n.y} width="104" height="30" rx="4" fill="var(--sign-navy)" />
+            <rect x={n.x + 3} y={n.y + 3} width="98" height="24" rx="3" fill="none" stroke={n.colour} strokeWidth="1.5" />
+            <text x={n.x + 52} y={n.y + 21} textAnchor="middle" fill={n.colour} stroke={n.colour} strokeWidth="4" filter="url(#glow)" className={styles.neon}>
+              {n.word}
+            </text>
+            <text x={n.x + 52} y={n.y + 21} textAnchor="middle" fill={n.colour} className={styles.neon}>
+              {n.word}
+            </text>
+          </g>
+        ))}
+        <Taxi x={260} />
+        <Taxi x={1080} />
+      </Night>
     </>
   );
 }
@@ -417,6 +571,15 @@ function Tram() {
         ))}
         <path d={`M${x + 30} 296V304M${x + 250} 296V304`} strokeWidth="6" />
       </Ink>
+      {/* At night the tram is lit inside: warm windows, glowing */}
+      <Night>
+        <path
+          d={[0, 1, 2, 3, 4, 5].map((i) => `M${x + 14 + i * 44} 164h34v30h-34zM${x + 14 + i * 44} 228h34v34h-34z`).join("")}
+          fill="var(--window-light)"
+          opacity="0.7"
+        />
+        <rect x={x} y="160" width="280" height="110" fill="var(--window-light)" filter="url(#glow)" opacity="0.25" />
+      </Night>
     </>
   );
 }
@@ -433,6 +596,12 @@ function Kerbside() {
           <rect x={x - 40} y="26" width="20" height="10" rx="3" fill="var(--sign-cream)" />
         </g>
       ))}
+      {/* Lit lamps at night */}
+      <Night>
+        {every(800, 180).map((x) => (
+          <circle key={x} cx={x - 30} cy="31" r="16" fill="var(--window-light)" filter="url(#glow)" stroke="none" />
+        ))}
+      </Night>
     </Ink>
   );
 }
