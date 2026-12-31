@@ -74,6 +74,10 @@ function Bench({ x, width = 270 }) {
   const arms = [0, 1, 2, 3].map((i) => x + i * seat);
   return (
     <g>
+      {/* Solid steel under the washes, so the tiles don't show through */}
+      <rect x={x} y="640" width={width} height="50" rx="8" fill="var(--paper)" />
+      <rect x={x} y="726" width={width} height="30" rx="6" fill="var(--paper)" />
+      <rect x={x + 20} y="756" width={width - 40} height="12" fill="var(--paper)" />
       <Wash>
         <rect x={x - 6} y={wallBottom - 2} width={width + 12} height="18" rx="9" fill="var(--pencil)" opacity="0.35" />
         <rect x={x} y="640" width={width} height="50" rx="8" fill="var(--sky)" opacity="0.55" />
@@ -112,6 +116,7 @@ function Bench({ x, width = 270 }) {
 function Bin({ x }) {
   return (
     <g>
+      <path d={`M${x - 36} 690Q${x} 662 ${x + 36} 690V804H${x - 36}Z`} fill="var(--paper)" />
       <Wash>
         <rect x={x - 44} y={wallBottom - 2} width="88" height="14" rx="7" fill="var(--pencil)" opacity="0.35" />
         <rect x={x - 36} y="682" width="72" height="122" rx="6" fill="var(--sky)" opacity="0.6" />
@@ -168,6 +173,7 @@ function StationMap({ x, y }) {
 function HelpPoint({ x, y }) {
   return (
     <g>
+      <rect x={x} y={y} width="76" height="130" rx="6" fill="var(--paper)" />
       <Wash>
         <rect x={x} y={y} width="76" height="130" rx="6" fill="var(--sky)" opacity="0.6" />
       </Wash>
