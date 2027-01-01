@@ -10,6 +10,7 @@ const FILES = {
   doorOpen: "/sounds/dooropen.mp3",
   hum: "/sounds/carriagehum.mp3",
   tunnel: "/sounds/tunnelwhoosh.mp3",
+  station: "/sounds/stationambience.mp3",
 };
 
 // Seconds each sound fades in and out over, so nothing clicks

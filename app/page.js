@@ -10,6 +10,7 @@ import { ui } from "@/content/content";
 import { useHasRidden } from "@/hooks/useHasRidden";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
 import { useRecruiter } from "@/hooks/useRecruiter";
+import { useAmbience } from "@/hooks/useSound";
 import styles from "./page.module.css";
 
 // True in the browser, false on the server and while the page first loads
@@ -44,6 +45,12 @@ export default function Home() {
   // The station the train is at: the last one visited, or null at Wingyan,
   // where the ride starts. Not saved: a reload starts at Wingyan.
   const [at, setAt] = useState(null);
+
+  // The station's murmur loops on the concourse, the platform and every
+  // station, but not on the train, where the ride has its own sounds. It
+  // starts only once the card tap (or a stop picked) turns sound on.
+  const onFoot = (!hasRidden && motion) || station !== null;
+  useAmbience(!recruiter && onFoot ? "station" : null);
 
   function backToTrain() {
     setAt(station);
