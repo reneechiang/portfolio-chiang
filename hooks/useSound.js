@@ -19,6 +19,11 @@ const FILES = {
 // instead of with the rest
 const ON_DEMAND = ["street", "rain"];
 
+// The part of an ambience file that loops, in seconds, where its ends match
+// in loudness. The station's recording opens with a moment of silence and
+// swells near its end, so only its steady middle repeats.
+const AMBIENCE_LOOPS = { station: { start: 2, end: 30 } };
+
 // Seconds each sound fades in and out over, so nothing clicks
 const FADE = 0.15;
 
@@ -160,7 +165,8 @@ let ambience = { name: null, stop: null };
 
 function startAmbience() {
   if (!unlocked || !ambience.name || ambience.stop) return;
-  ambience.stop = playAt(ambience.name, 0, { channel: "ambience", loop: true });
+  const loop = AMBIENCE_LOOPS[ambience.name] ?? true;
+  ambience.stop = playAt(ambience.name, 0, { channel: "ambience", loop, offset: loop.start ?? 0 });
 }
 
 // Loops the sound called `name` on the ambience channel while a page wants

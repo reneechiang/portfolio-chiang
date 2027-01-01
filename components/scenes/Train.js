@@ -309,7 +309,9 @@ function playRide({ stage, from, to, night, sound, onArrived }) {
     const length = edges[outdoor.at(-1) + 1] / 1000 - from;
     const fade = Math.min(0.6, length / 3);
     const ambience = { channel: "ambience", loop: true, duration: length, fadeIn: fade, fadeOut: fade };
-    sound("street", { ...ambience, level: 0.8 }, from);
+    // The street recording fades in over its first few seconds, so it
+    // starts from well inside
+    sound("street", { ...ambience, offset: 5, level: 0.8 }, from);
     sound("rain", { ...ambience, level: 0.3 }, from);
   }
 
