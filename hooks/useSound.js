@@ -11,7 +11,13 @@ const FILES = {
   hum: "/sounds/carriagehum.mp3",
   tunnel: "/sounds/tunnelwhoosh.mp3",
   station: "/sounds/stationambience.mp3",
+  street: "/sounds/nightstreet.mp3",
+  rain: "/sounds/lightrain.mp3",
 };
+
+// Big files only night rides need, fetched the first time one is played
+// instead of with the rest
+const ON_DEMAND = ["street", "rain"];
 
 // Seconds each sound fades in and out over, so nothing clicks
 const FADE = 0.15;
@@ -45,14 +51,30 @@ export function prepareSound() {
   for (const name in channels) channels[name].gain.value = levels[name];
 }
 
+// Files asked for early (see preloadSound) before sound was unlocked
+const wanted = new Set();
+
+// Fetches and decodes a file once; later calls get the same promise
+function load(name) {
+  buffers[name] ??= fetch(FILES[name])
+    .then((response) => response.arrayBuffer())
+    .then((data) => context.decodeAudioData(data));
+  return buffers[name];
+}
+
+// Starts loading a file that's played only sometimes, ahead of when it's
+// needed. Before sound is unlocked, it's loaded with the rest at the unlock.
+export function preloadSound(name) {
+  if (unlocked) load(name);
+  else wanted.add(name);
+}
+
 export function unlockSound() {
   prepareSound();
   if (!unlocked) {
     unlocked = true;
-    for (const [name, file] of Object.entries(FILES)) {
-      buffers[name] = fetch(file)
-        .then((response) => response.arrayBuffer())
-        .then((data) => context.decodeAudioData(data));
+    for (const name in FILES) {
+      if (!ON_DEMAND.includes(name) || wanted.has(name)) load(name);
     }
     startAmbience();
   }
@@ -83,20 +105,28 @@ function playAt(name, delay, { channel, offset = 0, duration, level = 1, fadeIn 
   let stopped = false;
 
   (async () => {
-    if (!context) return;
-    const buffer = await buffers[name];
-    // Nothing to play if the files were never fetched (sound not unlocked yet)
-    if (stopped || !buffer) return;
+    // Nothing plays before sound is unlocked
+    if (!unlocked) return;
+    // When it was meant to start. If its file was still loading then, it
+    // starts at once and still ends on time, or doesn't play if its time
+    // has passed.
+    const due = context.currentTime + delay;
+    const buffer = await load(name);
+    if (stopped) return;
     const endless = loop && duration === undefined;
-    const length = duration ?? buffer.duration - offset;
-    const start = context.currentTime + delay;
+    const start = Math.max(due, context.currentTime);
+    const length = (duration ?? buffer.duration - offset) - (start - due);
+    if (length <= 0) return;
     const end = start + length;
+    // Very short plays fade over half their length at most
+    const fadeUp = Math.min(fadeIn, length / 2);
+    const fadeDown = Math.min(fadeOut, length / 2);
 
     gain = context.createGain();
     gain.gain.setValueAtTime(0, start);
-    gain.gain.linearRampToValueAtTime(level, start + fadeIn);
+    gain.gain.linearRampToValueAtTime(level, start + fadeUp);
     if (!endless) {
-      gain.gain.setValueAtTime(level, end - fadeOut);
+      gain.gain.setValueAtTime(level, end - fadeDown);
       gain.gain.linearRampToValueAtTime(0, end);
     }
     gain.connect(channel === "ambience" ? channels.ambience : channels.effects);
