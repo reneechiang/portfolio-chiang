@@ -2,9 +2,11 @@
 
 import {
   createContext,
+  useEffect,
   useLayoutEffect,
   useSyncExternalStore,
 } from "react";
+import { setLevels } from "@/hooks/useSound";
 import { useStoredValue } from "@/hooks/useStoredValue";
 
 export const PreferencesContext = createContext(null);
@@ -63,6 +65,18 @@ export default function PreferencesProvider({ children }) {
     document.documentElement.dataset.view = recruiter ? "recruiter" : "ride";
   }, [theme, recruiter]);
 
+  // The sound's volumes follow the panel. Muting or the recruiter page
+  // silences everything, including sounds already playing.
+  const sound = parseSound(savedSound);
+  const silent = sound.muted || recruiter;
+  useEffect(() => {
+    setLevels({
+      master: silent ? 0 : sound.master / 100,
+      ambience: sound.ambience / 100,
+      effects: sound.effects / 100,
+    });
+  }, [silent, sound.master, sound.ambience, sound.effects]);
+
   const preferences = {
     theme,
     setTheme,
@@ -70,7 +84,7 @@ export default function PreferencesProvider({ children }) {
     setRecruiter: (on) => setSavedRecruiter(on ? "on" : "off"),
     hasRidden,
     setHasRidden: (ridden) => setSavedHasRidden(ridden ? "yes" : "no"),
-    sound: parseSound(savedSound),
+    sound,
     setSound: (sound) => setSavedSound(JSON.stringify(sound)),
   };
 
