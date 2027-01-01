@@ -16,7 +16,8 @@ import TrainInterior, {
 } from "@/components/art/TrainInterior";
 import WindowViews, { StationView, TILE, outsideBox } from "@/components/art/WindowViews";
 import { useMotionAllowed } from "@/hooks/useMotionAllowed";
-import { unlockSound, useSound } from "@/hooks/useSound";
+import { preloadSound, unlockSound, useSound } from "@/hooks/useSound";
+import { useTheme } from "@/hooks/useTheme";
 import { stations, ui } from "@/content/content";
 import { addWalk } from "./walk";
 import styles from "./Train.module.css";
@@ -101,10 +102,11 @@ function placed({ x, y, width, height }) {
 // 4. The avatar walks to the doorway and steps off, fading as she goes, and
 //    the view follows her into the doorway. onArrived is called on the way,
 //    so the page can fade to paper while the view is still moving.
-// Sounds play along through `sound(name, options)`: the door chime and the
-// doors sliding as they shut and as they open, the carriage's hum swelling
-// as the train speeds up and dying away as it stops, and a whoosh each time
-// it goes into a tunnel.
+// Sounds play along through `sound(name, options, delay)`: the door chime
+// and the doors sliding as they shut and as they open, the carriage's hum
+// swelling as the train speeds up and dying away as it stops, a whoosh each
+// time it goes into a tunnel, and at night (`night`) the street and rain
+// outside.
 // The ride takes 3 seconds for one stop, half a second more for each stop
 // after that, and 5 seconds at most. Towards Contact the train moves to the
 // right as the avatar faces the doors, so the view slides left; back
@@ -115,7 +117,7 @@ function placed({ x, y, width, height }) {
 // loop round every tile, which one browser animation can't do while also
 // speeding up and slowing down. Every moving part is its own layer, so each
 // frame only moves pictures, without redrawing them.
-function playRide({ stage, from, to, sound, onArrived }) {
+function playRide({ stage, from, to, night, sound, onArrived }) {
   const stops = Math.abs(placeOf(to) - placeOf(from));
   const duration = Math.min(3000 + (stops - 1) * 500, 5000);
   // Which way the view slides: 1 to the right, -1 to the left
@@ -272,8 +274,14 @@ function playRide({ stage, from, to, sound, onArrived }) {
   // Each change of stretch: the wash rises, the next view swaps in at its
   // peak, and it clears. The views waiting their turn are see-through, but
   // already drawn, so swapping them costs nothing.
+  // When each stretch comes into view and leaves it: the first once the
+  // station has slid away, the last as the next station slides in, and
+  // evenly spaced swaps between them
+  const shown = departs + stationLeaves;
+  const hidden = arrives - stationArrives;
+  const swaps = passed.slice(1).map((_, i) => shown + ((hidden - shown) * (i + 1)) / passed.length);
   passed.slice(1).forEach((next, i) => {
-    const swap = departs + stationLeaves + ((duration - stationLeaves - stationArrives) * (i + 1)) / passed.length;
+    const swap = swaps[i];
     const change = next === "tunnel" ? intoTunnel : intoDaylight;
     if (next === "tunnel") whoosh(swap);
     timeline
@@ -288,6 +296,24 @@ function playRide({ stage, from, to, sound, onArrived }) {
       }, swap - change.rise)
       .call(() => views.forEach((view) => (view.style.opacity = view.dataset.view === next ? "" : "0")), swap);
   });
+
+  // At night the outdoor stretches carry the far traffic of the street and
+  // a soft rain below it. Stretches last only a second or so, so it's one
+  // stretch of sound, from the first outdoor view to the end of the last,
+  // with the tunnels' whooshes over it. It's asked for as the ride starts,
+  // timed to begin later, so the files have time to load.
+  const edges = [shown, ...swaps, hidden];
+  const outdoor = passed.flatMap((stretch, i) => (stretch === "tunnel" ? [] : [i]));
+  if (night && outdoor.length > 0) {
+    const from = edges[outdoor[0]] / 1000;
+    const length = edges[outdoor.at(-1) + 1] / 1000 - from;
+    const fade = Math.min(0.6, length / 3);
+    const ambience = { channel: "ambience", loop: true, duration: length, fadeIn: fade, fadeOut: fade };
+    // The street recording fades in over its first few seconds, so it
+    // starts from well inside
+    sound("street", { ...ambience, offset: 5, level: 0.8 }, from);
+    sound("rain", { ...ambience, level: 0.3 }, from);
+  }
 
   return {
     revert() {
@@ -337,6 +363,7 @@ function swing(handle, duration, direction, i) {
 // motion off, calls `onSelect` at once, without a ride.
 export default function Train({ onSelect, onArrive, at }) {
   const motion = useMotionAllowed();
+  const { theme } = useTheme();
   const pageRef = useRef(null);
   const stageRef = useRef(null);
   // The station being ridden to, or null while waiting
@@ -350,6 +377,14 @@ export default function Train({ onSelect, onArrive, at }) {
     onArriveRef.current = onArrive;
     playRef.current = play;
   });
+
+  // A night ride's street and rain load while the train waits, so they're
+  // ready by the first outdoor stretch
+  useEffect(() => {
+    if (theme !== "night") return;
+    preloadSound("street");
+    preloadSound("rain");
+  }, [theme]);
 
   useEffect(() => {
     if (!at) return;
@@ -379,7 +414,9 @@ export default function Train({ onSelect, onArrive, at }) {
       stage: stageRef.current,
       from: at,
       to: heading,
-      sound: (name, options) => stops.push(playRef.current(name, 0, options)),
+      // The page's theme, as the ride starts
+      night: document.documentElement.dataset.theme === "night",
+      sound: (name, options, delay = 0) => stops.push(playRef.current(name, delay, options)),
       onArrived: () => onArriveRef.current(heading),
     });
     return () => {

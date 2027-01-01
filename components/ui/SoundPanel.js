@@ -7,9 +7,20 @@ import styles from "./SoundPanel.module.css";
 
 const CHANNELS = ["master", "ambience", "effects"];
 
+// Keys that move a slider, so letting go of one is the end of a change
+const SLIDER_KEYS = ["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"];
+
 export default function SoundPanel() {
   const { recruiter } = useRecruiter();
-  const { sound, setSound } = useSound();
+  const { sound, setSound, play } = useSound();
+  const silent = sound.muted || sound.master === 0;
+
+  // Letting go of the Master or Effects slider plays a soft beep at the new
+  // volume, so visitors hear what they chose. Before the first tap it plays
+  // nothing, like every other sound.
+  function preview(channel) {
+    if (channel !== "ambience") play("beep", 0, { level: 0.5 });
+  }
 
   // The recruiter page is silent, so there is nothing to control.
   if (recruiter) return null;
@@ -25,7 +36,7 @@ export default function SoundPanel() {
       >
         <svg viewBox="0 0 40 40" aria-hidden="true" className={styles.icon}>
           <path d="M8 16h6l8-7v22l-8-7H8z" />
-          {sound.muted ? (
+          {silent ? (
             <path d="M27 16l7 8M34 16l-7 8" />
           ) : (
             <path d="M27 15q4 5 0 10M31 11q7 9 0 18" />
@@ -52,6 +63,8 @@ export default function SoundPanel() {
               onChange={(event) =>
                 setSound({ ...sound, [channel]: Number(event.target.value) })
               }
+              onPointerUp={() => preview(channel)}
+              onKeyUp={(event) => SLIDER_KEYS.includes(event.key) && preview(channel)}
             />
           </label>
         ))}
